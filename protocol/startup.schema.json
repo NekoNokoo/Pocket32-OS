@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket32 Studio Windows startup payloads v1",
+  "oneOf": [
+    {"type":"object","additionalProperties":false,"required":["port"],"properties":{"port":{"type":"integer","minimum":1,"maximum":65535}}},
+    {"type":"object","additionalProperties":false,"required":["available"],"properties":{"available":{"type":"boolean"}}},
+    { "type": "object", "maxProperties": 0 },
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["login", "tray", "monitor", "port", "choose"],
+      "properties": {
+        "login": { "type": "boolean" }, "tray": { "type": "boolean" },
+        "monitor": { "type": "boolean" }, "choose": { "type": "boolean" },
+        "port": { "type": "integer", "minimum": 0, "maximum": 65535 }
+      },
+      "if": { "properties": { "monitor": { "const": true } } },
+      "then": { "properties": { "port": { "minimum": 1 } } },
+      "else": { "properties": { "choose": { "const": false } } }
+    },
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["login", "tray", "monitor", "port"],
+      "properties": {
+        "login": { "type": "boolean" }, "tray": { "type": "boolean" },
+        "monitor": { "type": "boolean" }, "warning": { "type": "string" },
+        "port": { "type": "integer", "minimum": 0, "maximum": 65535 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PowerShell result for a local Studio action preview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "message", "script"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" },
+    "message": { "type": "string" },
+    "script": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stdout", "stderr", "truncated"],
+      "properties": {
+        "stdout": { "type": "string", "maxLength": 4096 },
+        "stderr": { "type": "string", "maxLength": 4096 },
+        "exitCode": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "truncated": { "type": "boolean" }
+      }
+    }
+  }
+}

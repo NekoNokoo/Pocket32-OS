@@ -1,0 +1,3 @@
+package clientupdate
+
+const publicHex = "0c2d54f10ebe1147b814d1a5223cc81f5b9f8fe54641803f0dbe279dfa15996f"

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "expanded-widgets",
+  "title": "Expanded widgets",
+  "orientation": "portrait",
+  "refreshMs": 1000,
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "widgets": [
+        { "id": "clock", "kind": "clock", "label": "Local time", "x": 12, "y": 12, "w": 218, "h": 96 },
+        { "id": "status", "kind": "status", "label": "Host", "x": 250, "y": 12, "w": 218, "h": 96 },
+        { "id": "divider", "kind": "separator", "label": "System metrics", "x": 12, "y": 124, "w": 456, "h": 40 },
+        { "id": "gpu-gauge", "kind": "gauge", "label": "GPU load", "x": 12, "y": 180, "w": 218, "h": 160, "source": "gpu.percent" },
+        { "id": "gpu-metric", "kind": "metric", "label": "VRAM", "x": 250, "y": 180, "w": 218, "h": 76, "source": "gpu.vram.percent" },
+        { "id": "gpu-progress", "kind": "progress", "label": "GPU load", "x": 250, "y": 264, "w": 218, "h": 76, "source": "gpu.percent" },
+        { "id": "ram-total", "kind": "metric", "label": "RAM total", "x": 12, "y": 358, "w": 218, "h": 76, "source": "ram.total.gib" },
+        { "id": "ram-used", "kind": "metric", "label": "RAM used", "x": 250, "y": 358, "w": 218, "h": 76, "source": "ram.used.gib" },
+        { "id": "ram-available", "kind": "metric", "label": "RAM available", "x": 12, "y": 448, "w": 218, "h": 76, "source": "ram.available.gib" },
+        { "id": "disk-total", "kind": "metric", "label": "System disk total", "x": 250, "y": 448, "w": 218, "h": 76, "source": "disk.system.total.gib" },
+        { "id": "disk-free", "kind": "metric", "label": "System disk free", "x": 12, "y": 538, "w": 218, "h": 76, "source": "disk.system.free.gib" },
+        { "id": "disk-read", "kind": "metric", "label": "System disk read", "x": 250, "y": 538, "w": 218, "h": 76, "source": "disk.system.read.mibps" },
+        { "id": "disk-write", "kind": "metric", "label": "System disk write", "x": 12, "y": 628, "w": 218, "h": 76, "source": "disk.system.write.mibps" },
+        { "id": "network-link", "kind": "metric", "label": "PC network", "x": 250, "y": 628, "w": 218, "h": 76, "source": "network.link" }
+      ]
+    },
+    {
+      "id": "power",
+      "title": "System power",
+      "widgets": [
+        { "id": "uptime", "kind": "metric", "label": "Uptime", "x": 12, "y": 100, "w": 218, "h": 76, "source": "system.uptime.min" },
+        { "id": "power", "kind": "metric", "label": "Power", "x": 250, "y": 100, "w": 218, "h": 76, "source": "system.power.state" },
+        { "id": "battery", "kind": "progress", "label": "Computer battery", "x": 12, "y": 190, "w": 456, "h": 76, "source": "system.battery.percent" },
+        { "id": "cpu-thread", "kind": "gauge", "label": "Logical CPU 1,0", "x": 12, "y": 280, "w": 218, "h": 120, "source": "cpu.logical.1.0.percent" },
+        { "id": "cpu-frequency", "kind": "metric", "label": "CPU clock", "x": 250, "y": 280, "w": 218, "h": 120, "source": "cpu.frequency.mhz" },
+        { "id": "radeon-hotspot", "kind": "metric", "label": "Radeon Hot Spot", "x": 12, "y": 412, "w": 218, "h": 76, "source": "gpu.radeon.hotspot.celsius" },
+        { "id": "radeon-fan", "kind": "metric", "label": "Radeon fan", "x": 250, "y": 412, "w": 218, "h": 76, "source": "gpu.radeon.fan.rpm" },
+        { "id": "hottest-drive", "kind": "metric", "label": "Hottest drive", "x": 12, "y": 500, "w": 218, "h": 76, "source": "disk.temperature.celsius" },
+        { "id": "system-drive-temperature", "kind": "metric", "label": "System drive", "x": 250, "y": 500, "w": 218, "h": 76, "source": "disk.system.temperature.celsius" }
+      ]
+    }
+  ]
+}

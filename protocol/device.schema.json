@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket Protocol v1 LAN device payloads",
+  "$defs": {
+    "request": { "type": "object", "maxProperties": 0 },
+    "profileId": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" },
+    "actionEpoch": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "hello": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["mock", "windows"] },
+        "actionEpoch": { "$ref": "#/$defs/actionEpoch" }
+      }
+    },
+    "pairRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "code"],
+      "properties": {
+        "role": { "enum": ["studio", "device"] },
+        "code": { "type": "string" },
+        "actionEpoch": { "$ref": "#/$defs/actionEpoch" }
+      },
+      "if": { "properties": { "role": { "const": "studio" } } },
+      "then": {
+        "not": { "required": ["actionEpoch"] },
+        "properties": { "code": { "pattern": "^([0-9a-f]{12}|[0-9a-f]{64})$" } }
+      },
+      "else": { "properties": { "code": { "pattern": "^[0-9a-f]{12}$" } } }
+    },
+    "actionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/profileId" },
+        "actionEpoch": { "$ref": "#/$defs/actionEpoch" }
+      }
+    },
+    "profileRevision": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "profileActivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision"],
+      "properties": {
+        "id": { "$ref": "#/$defs/profileId" },
+        "revision": { "$ref": "#/$defs/profileRevision" }
+      }
+    },
+    "profileCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "activeId", "profiles"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/profileRevision" },
+        "activeId": { "$ref": "#/$defs/profileId" },
+        "profiles": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "$ref": "#/$defs/profileId" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 60 }
+            }
+          }
+        }
+      }
+    },
+    "launchers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "items"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "items": {
+          "type": "array",
+          "maxItems": 96,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "kind"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "kind": { "enum": ["application", "media", "shortcut", "diagnostic"] }
+            }
+          }
+        }
+      }
+    },
+    "mediaPermission": {
+      "type": "object", "additionalProperties": false,
+      "required": ["enabled"], "properties": {"enabled": {"type": "boolean"}}
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "codeAvailable", "codeRevision"],
+      "properties": {
+        "state": { "enum": ["disabled", "unpaired", "paired", "online"] },
+        "address": { "type": "string", "pattern": "^wss://[0-9.]+:[0-9]+/ws$" },
+        "mediaEnabled": { "type": "boolean" },
+        "codeAvailable": { "type": "boolean" },
+        "codeRevision": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      },
+      "if": { "properties": { "state": { "const": "disabled" } } },
+      "then": {
+        "properties": { "codeAvailable": { "const": false }, "codeRevision": { "const": 0 } },
+        "not": { "required": ["address"] }
+      },
+      "else": { "required": ["address"] }
+    },
+    "pairingCode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "revision", "expiresAt"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+        "revision": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "oneOf": [{ "$ref": "#/$defs/mediaPermission" }, { "$ref": "#/$defs/request" }, { "$ref": "#/$defs/status" }, { "$ref": "#/$defs/pairingCode" }, { "$ref": "#/$defs/launchers" },
+    { "$ref": "#/$defs/profileCatalog" }, { "$ref": "#/$defs/profileActivation" },
+    { "$ref": "#/$defs/hello" }, { "$ref": "#/$defs/pairRequest" }, { "$ref": "#/$defs/actionRequest" }]
+}

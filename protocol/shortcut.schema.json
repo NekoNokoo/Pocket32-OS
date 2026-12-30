@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket Protocol v1 Studio shortcut payloads",
+  "$defs": {
+    "list": { "type": "object", "maxProperties": 0 },
+    "key": {
+      "type": "string",
+      "pattern": "^(Control|Shift|Alt|Backspace|Tab|Enter|Escape|Space|PageUp|PageDown|End|Home|Arrow(Left|Up|Right|Down)|Insert|Delete|Key[A-Z]|Digit[0-9]|F([1-9]|1[0-9]|2[0-4]))$"
+    },
+    "shortcut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "keys", "device"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^shortcut\\.[a-zA-Z0-9_.-]{1,55}$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "keys": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/$defs/key" } },
+        "device": { "type": "boolean" }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "shortcuts"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "shortcuts": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/shortcut" } }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalog", "keys"],
+      "properties": {
+        "catalog": { "$ref": "#/$defs/catalog" },
+        "keys": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/key" } }
+      }
+    }
+  },
+  "oneOf": [{ "$ref": "#/$defs/list" }, { "$ref": "#/$defs/catalog" }, { "$ref": "#/$defs/options" }]
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "desk",
+  "title": "Рабочий профиль",
+  "orientation": "portrait",
+  "refreshMs": 1000,
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Обзор",
+      "widgets": [
+        { "id": "heading", "kind": "text", "label": "Рабочий стол", "x": 32, "y": 98, "w": 416, "h": 72 },
+        { "id": "cpu", "kind": "metric", "label": "Процессор", "source": "cpu.percent", "x": 32, "y": 194, "w": 200, "h": 144 },
+        { "id": "ram", "kind": "metric", "label": "Память", "source": "ram.percent", "x": 248, "y": 194, "w": 200, "h": 144 },
+        { "id": "load", "kind": "progress", "label": "Загрузка процессора", "source": "cpu.percent", "x": 32, "y": 354, "w": 416, "h": 112 },
+        { "id": "ping", "kind": "action", "label": "Проверить отклик", "target": "demo.ping", "x": 32, "y": 502, "w": 416, "h": 72 },
+        { "id": "more", "kind": "page", "label": "Открыть вторую страницу", "target": "controls", "x": 32, "y": 590, "w": 416, "h": 64 }
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "Управление",
+      "widgets": [
+        { "id": "label", "kind": "text", "label": "Команды", "x": 32, "y": 98, "w": 416, "h": 72 },
+        { "id": "ping", "kind": "action", "label": "Проверить отклик", "target": "demo.ping", "x": 32, "y": 194, "w": 416, "h": 72 }
+      ]
+    }
+  ],
+  "buttons": {
+    "left.short": { "kind": "previous" },
+    "right.short": { "kind": "next" },
+    "right.long": { "kind": "action", "target": "demo.ping" },
+    "home.short": { "kind": "home" }
+  }
+}

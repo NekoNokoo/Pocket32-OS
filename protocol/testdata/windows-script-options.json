@@ -1,0 +1,30 @@
+{
+  "actions": [
+    { "id": "script.default", "label": "Обычный сценарий", "kind": "script", "path": "C:\\Pocket32\\hello.ps1" },
+    {
+      "id": "script.report",
+      "label": "Отчёт",
+      "kind": "script",
+      "path": "C:\\Pocket32\\report.ps1",
+      "args": ["-Title", "A & B", "-Output", "отчёт.txt"],
+      "cwd": "C:\\Pocket32\\Отчёты",
+      "env": { "POCKET32_LOCALE": "ru-RU" },
+      "timeoutMs": 8000
+    },
+    {
+      "id": "script.python",
+      "label": "Отчёт Python",
+      "kind": "script",
+      "path": "C:\\Pocket32\\report.py",
+      "interpreter": "C:\\Tools\\Python\\python.exe",
+      "args": ["-Title", "A & B", "отчёт.txt"]
+    },
+    {
+      "id": "script.batch",
+      "label": "Пакетный отчёт",
+      "kind": "script",
+      "path": "C:\\Pocket32\\report & notes.CMD",
+      "args": ["A & B", "%TITLE%", "!", ""]
+    }
+  ]
+}

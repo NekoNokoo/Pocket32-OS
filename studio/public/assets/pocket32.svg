@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Pocket32</title>
+  <rect width="128" height="128" rx="32" fill="#101112"/>
+  <path fill="#fff" fill-rule="evenodd" d="M26 101V36q0-12 12-12h34a30 30 0 0 1 0 60H47v8q0 12-12 12h-6q-3 0-3-3ZM47 44v20h25a10 10 0 1 0 0-20Z"/>
+  <g fill="#fff">
+    <rect x="57" y="92" width="25" height="12" rx="6"/>
+    <circle cx="96" cy="98" r="6"/>
+  </g>
+</svg>

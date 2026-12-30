@@ -1,0 +1,6 @@
+{
+  "actions": [
+    { "id": "link.notes", "label": "Ярлык заметок", "kind": "link", "path": "C:\\Pocket32\\Рабочие ссылки\\Notes.LNK" },
+    { "id": "macro.notes", "label": "Открыть заметки", "kind": "macro", "steps": [{ "action": "link.notes" }] }
+  ]
+}

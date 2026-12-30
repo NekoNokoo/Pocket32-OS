@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Windows script action in the local Bridge catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "label", "kind", "path"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "kind": { "const": "script" },
+    "path": { "type": "string", "maxLength": 259, "pattern": "^[a-zA-Z]:\\\\.+\\.(?:[pP](?:[sS]1|[yY])|[bB][aA][tT]|[cC][mM][dD])$" },
+    "interpreter": { "type": "string", "maxLength": 259, "pattern": "^[a-zA-Z]:\\\\(?:[^\\\\]+\\\\)*[pP][yY][tT][hH][oO][nN]3?\\.[eE][xX][eE]$" },
+    "args": { "type": "array", "maxItems": 16, "items": { "type": "string", "maxLength": 256 } },
+    "cwd": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z]:\\\\" },
+    "env": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": { "minLength": 1, "maxLength": 128, "pattern": "^[^=]+$" },
+      "additionalProperties": { "type": "string", "maxLength": 4096 },
+      "description": "Child-process environment. Bridge enforces a 4096-byte value limit, case-insensitive unique names and retains PSExecutionPolicyPreference."
+    },
+    "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 30000 }
+  },
+  "if": { "properties": { "path": { "pattern": "\\.[pP][yY]$" } } },
+  "then": { "required": ["interpreter"] },
+  "else": { "not": { "required": ["interpreter"] } },
+  "allOf": [
+    {
+      "if": { "properties": { "path": { "pattern": "\\.(?:[bB][aA][tT]|[cC][mM][dD])$" } } },
+      "then": { "properties": { "args": { "items": { "pattern": "^[^\"\\r\\n]*$" } } } }
+    }
+  ]
+}

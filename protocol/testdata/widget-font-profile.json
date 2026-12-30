@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "id": "font",
+  "title": "Размер шрифта",
+  "orientation": "portrait",
+  "refreshMs": 1000,
+  "pages": [{
+    "id": "first",
+    "title": "Типографика",
+    "widgets": [
+      { "id": "label", "kind": "text", "label": "Рабочий стол", "x": 32, "y": 96, "w": 220, "h": 80, "fontSize": 24 },
+      { "id": "temperature", "kind": "metric", "label": "Температура CPU", "x": 32, "y": 208, "w": 144, "h": 96,
+        "fontSize": 32, "source": "cpu.temperature.celsius" }
+    ]
+  }]
+}

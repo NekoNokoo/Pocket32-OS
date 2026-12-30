@@ -1,0 +1,8 @@
+{
+  "actions": [
+    { "id": "open.manual", "label": "Руководство", "kind": "open", "path": "C:\\Pocket32\\Guide.pdf" },
+    { "id": "open.folder", "label": "Проект", "kind": "open", "path": "C:\\Pocket32\\" },
+    { "id": "open.site", "label": "Сайт", "kind": "open", "url": "https://example.com/manual?section=1#a" },
+    { "id": "open.sequence", "label": "Открыть руководство", "kind": "macro", "steps": [{ "action": "open.manual" }] }
+  ]
+}

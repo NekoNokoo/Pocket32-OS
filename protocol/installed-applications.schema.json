@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket Protocol installed application payloads",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/result" }
+  ],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": { "type": "string", "maxLength": 512, "description": "Also limited to 512 UTF-8 bytes." },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 32768 },
+        "refresh": { "type": "boolean" }
+      },
+      "if": { "properties": { "refresh": { "const": true } }, "required": ["refresh"] },
+      "then": { "properties": { "offset": { "const": 0 } } }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applications", "partial"],
+      "properties": {
+        "applications": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/application" } },
+        "next": { "type": "integer", "minimum": 32, "maximum": 32768 },
+        "partial": { "type": "boolean" }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "source"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 192 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "publisher": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "source": { "enum": ["desktop", "packaged"] }
+      }
+    }
+  }
+}

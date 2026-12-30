@@ -1,0 +1,105 @@
+name: Pocket32 Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          check-latest: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: npm ci
+      - run: dotnet run --project studio/desktop/tests/StartupChecks.csproj
+      - run: node scripts/generate-tokens.mjs --check
+      - name: Test Windows adapters
+        shell: pwsh
+        run: |
+          $env:POCKET32_TEST_PYTHON_EXE = (Get-Command python.exe -CommandType Application -ErrorAction Stop).Source
+          go test ./...
+      - run: npm run build --workspace studio
+      - run: npm exec --workspace studio -- playwright install chromium
+      - name: Build Windows x64 bundle
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          go build -trimpath -tags embedded_ui -o out/Pocket32-Bridge-win64.exe ./bridge/cmd/pocket-bridge
+          go build -trimpath -tags embedded_ui -ldflags '-H windowsgui -X main.launchMode=browser' -o out/Pocket32.exe ./bridge/cmd/pocket-bridge
+          go build -trimpath -o out/Pocket32-Update-win64.exe ./firmware/cmd/pocket-update
+      - name: Build Windows Studio x64
+        run: dotnet publish studio/desktop/Pocket32-Studio.csproj -c Release -o out/studio
+      - name: Package portable Windows build
+        run: go run ./packaging/windows/portable
+      - name: Test device setup and desktop clients from the extracted Windows bundle
+        shell: pwsh
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP 'Pocket32 portable bundle'
+          Expand-Archive -LiteralPath 'out/Pocket32-Windows-x64.zip' -DestinationPath $bundle
+          $env:POCKET32_BRIDGE_EXE = Join-Path $bundle 'Pocket32-Bridge-win64.exe'
+          $env:POCKET32_STUDIO_EXE = Join-Path $bundle 'Pocket32-Studio.exe'
+          go test -count=1 -run '^TestPortableWindows' ./bridge/cmd/pocket-bridge
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test --workspace studio
+      - name: Compile per-user Windows installer
+        run: |
+          $ISCC = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $ISCC -PathType Leaf)) { throw "Inno Setup compiler missing: $ISCC" }
+          & $ISCC 'packaging\windows\Pocket32.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Smoke-test Windows install and uninstall
+        run: ./packaging/windows/Test-Installer.ps1 -Installer ./out/Pocket32-Setup-win64.exe
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Pocket32-Windows-x64
+          path: |
+            out/Pocket32-Windows-x64.zip
+            out/Pocket32-Setup-win64.exe
+  visual-frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace studio
+      - run: npm exec --workspace studio -- playwright install --with-deps --only-shell chromium
+      - name: Compare simulator and firmware snapshots
+        run: |
+          sh firmware/fetch-sdk.sh host
+          cmake -S firmware -B firmware/build
+          cmake --build firmware/build --target firmware_profile_tests --parallel 2
+          POCKET32_FRAME_PROBE="$PWD/firmware/build/firmware_profile_tests" npm test --workspace studio -- visual-parity.spec.ts
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: Pocket32-visual-frames
+          path: |
+            studio/test-results/**/firmware.pbm
+            studio/test-results/**/simulator.png
+            studio/test-results/**/monitoring-*.pbm
+          if-no-files-found: ignore

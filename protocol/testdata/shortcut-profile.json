@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "shortcuts",
+  "title": "Сочетания",
+  "orientation": "portrait",
+  "refreshMs": 1000,
+  "pages": [
+    {
+      "id": "home",
+      "title": "Клавиши",
+      "widgets": [
+        { "id": "icon-only", "kind": "action", "label": "", "icon": "arrows", "target": "shortcut.arrows", "x": 32, "y": 110, "w": 160, "h": 64 },
+        { "id": "icon-and-label", "kind": "action", "label": "Стрелки", "icon": "arrows", "target": "shortcut.arrows", "x": 32, "y": 190, "w": 160, "h": 64 },
+        { "id": "label-only", "kind": "action", "label": "Стрелки", "target": "shortcut.arrows", "x": 32, "y": 270, "w": 160, "h": 64 }
+      ]
+    }
+  ],
+  "buttons": { "right.short": { "kind": "action", "target": "shortcut.arrows" } },
+  "assets": { "arrows": { "name": "Стрелки", "width": 2, "height": 1, "bits": "gA==" } }
+}

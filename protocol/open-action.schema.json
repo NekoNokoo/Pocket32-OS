@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Windows open action in the local Bridge catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "label", "kind"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "kind": { "const": "open" },
+    "path": { "type": "string", "maxLength": 259, "pattern": "^[a-zA-Z]:\\\\", "description": "Absolute local folder or document path. Windows also validates path components, the type of the volume and the resolved target." },
+    "url": { "type": "string", "maxLength": 2048, "pattern": "^[hH][tT][tT][pP][sS]?://", "description": "HTTP(S) URL. Bridge also validates its host while excluding credentials and whitespace." }
+  },
+  "oneOf": [{ "required": ["path"] }, { "required": ["url"] }]
+}

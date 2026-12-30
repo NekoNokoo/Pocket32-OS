@@ -1,0 +1,8 @@
+{
+  "revision": 1,
+  "activeId": "desk",
+  "profiles": [
+    { "id": "desk", "title": "Рабочий профиль" },
+    { "id": "games", "title": "Игровой профиль" }
+  ]
+}

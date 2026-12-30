@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket32 E-Ink v1",
+  "$defs": {
+    "settings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "fullAfter", "intervalMs"],
+      "properties": {
+        "mode": {"type": "integer", "minimum": 0, "maximum": 3},
+        "fullAfter": {"type": "integer", "minimum": 12, "maximum": 300},
+        "intervalMs": {"type": "integer", "anyOf": [{"const": 0}, {"minimum": 1000, "maximum": 60000}]}
+      },
+      "oneOf": [
+        {"properties": {"mode": {"const": 0}, "fullAfter": {"const": 12}}},
+        {"properties": {"mode": {"const": 1}, "fullAfter": {"const": 60}}},
+        {"properties": {"mode": {"const": 2}, "fullAfter": {"const": 300}}},
+        {"properties": {"mode": {"const": 3}}}
+      ]
+    },
+    "ack": {
+      "type": "object", "additionalProperties": false, "required": ["ok"],
+      "properties": {"ok": {"type": "boolean"}}
+    },
+    "empty": {"type": "object", "maxProperties": 0}
+  },
+  "oneOf": [{"$ref": "#/$defs/settings"}, {"$ref": "#/$defs/ack"}, {"$ref": "#/$defs/empty"}]
+}

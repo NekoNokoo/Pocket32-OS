@@ -1,0 +1,6 @@
+{
+  "revision": 1,
+  "shortcuts": [
+    { "id": "shortcut.arrows", "label": "Стрелки", "keys": ["ArrowLeft", "ArrowRight"], "device": false }
+  ]
+}

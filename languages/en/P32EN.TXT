@@ -1,0 +1,253 @@
+Pocket32/en/1
+Имя сети Wi-Fi	Wi-Fi network name
+До 32 байт	Up to 32 bytes
+Пароль Wi-Fi	Wi-Fi password
+8-63 байта, 64 hex или пусто	8-63 bytes, 64 hex or blank
+Например 192.168.1.20	Example 192.168.1.20
+Порт Bridge	Bridge port
+От 1 до 65535	1 to 65535
+Укажите текущее время UTC	Enter current UTC time
+Не удалось записать RTC	RTC write failed
+UTC · ГГГГММДДЧЧММ	UTC · YYYYMMDDhhmm
+Код Bridge	Bridge code
+Проверьте файл и время	Check file and time
+12 шестнадцатеричных цифр	12 hexadecimal digits
+Пароль хранилища	Vault password
+От 16 байт. Запомните пароль.	At least 16 bytes. Remember it.
+Повторите пароль	Repeat password
+От 16 байт	At least 16 bytes
+Разблокировать microSD	Unlock microSD
+Пароль сетевых настроек	Network settings password
+Повторить сохранение	Retry save
+Разблокировать	Unlock
+Зашифровать настройки	Encrypt settings
+Нет pocket32-setup.json	Missing pocket32-setup.json
+Неверный файл настройки	Invalid setup file
+Выберите настройку с microSD	Select microSD setup
+Пароли не совпали	Passwords do not match
+Нужны связь с Bridge и часы RTC	Bridge and RTC required
+Проверяем пароль…	Checking password…
+Хранилище недоступно	Storage unavailable
+Исправьте UTC в «О системе»	Set UTC in About
+Настройки восстановлены	Settings restored
+Не удалось восстановить подключение	Could not reconnect
+Хранилище создано	Vault created
+Не удалось сохранить на microSD	Could not save to microSD
+Неверный пароль или повреждена запись	Wrong password or damaged entry
+Мастер закрыт: слот уже используется	Setup closed. Slot in use
+Нет файла pocket32-update.p32u	Missing pocket32-update.p32u
+Ключ обновлений недоступен	Update key unavailable
+Формат пакета не поддерживается	Unsupported package format
+Подпись не подтверждена	Signature not verified
+Файл не помещается в слот	File too large for slot
+Сборка уже установлена или старее	Same or older build
+Образ несовместим	Incompatible image
+Хеш образа не совпадает	Image hash mismatch
+Ошибка чтения microSD	microSD read error
+Нет пригодного слота OTA	No usable OTA slot
+В другом слоте сторонняя прошивка	Other slot has foreign firmware
+Нужны USB или заряд от 30%	USB or battery at least 30%
+Пакет изменился. Проверьте снова	Package changed. Check again
+Ошибка подготовки слота	Slot preparation failed
+На Bridge нет более новой сборки	No newer build on Bridge
+Загрузка с Bridge прервана	Bridge download interrupted
+Мало PSRAM для сетевого пакета	Insufficient PSRAM for package
+Разблокируйте настройки	Unlock settings
+Настройте Bridge с microSD	Set up Bridge via microSD
+Подключите microSD или USB	Connect microSD or USB
+Выполняется	Running
+Выполнено	Done
+Действие отклонено	Action denied
+Ответ потерян	Response lost
+Копия профиля недоступна	Profile copy unavailable
+Настройки сохранены	Settings saved
+Переключаем профиль…	Switching profile…
+Дождитесь завершения действия	Wait for action to finish
+Пробный режим	Trial mode
+Автономная сборка	Offline build
+Профили на microSD	Profiles on microSD
+Общий профиль Bridge	Shared Bridge profile
+Текущий отмечен слева	Current marked on left
+Встроенный профиль	Built-in profile
+Снимок с microSD	microSD snapshot
+Профиль Bridge	Bridge profile
+Нет разрешённых действий в профиле	No allowed actions in profile
+Действия доступны в сетевой сборке	Actions require network build
+Сценарии запускаются в локальной Studio	Run macros in local Studio
+Компьютеры	Computers
+Настройка с microSD	Set up from microSD
+На карте прежние настройки	Old settings on card
+Настройки зашифрованы на microSD	Settings encrypted on microSD
+Компьютер %u	Computer %u
+На microSD сохранены настройки	Settings saved on microSD
+Параметры Bridge с microSD	Bridge setup from microSD
+USB подключён	USB connected
+Параметры выдаёт Pocket Bridge	Get settings from Pocket Bridge
+Wi-Fi доступен в сетевой сборке	Wi-Fi requires network build
+Выберите компьютер	Select computer
+Текущий	Current
+Сохранён	Saved
+Свободный	Free
+Компьютер %u · %s	Computer %u · %s
+Чип: %s	Chip %s
+Flash %u МБ · PSRAM %u МБ	Flash %u MB · PSRAM %u MB
+Заряд: %u%%	Battery %u%%
+Заряд: —	Battery —
+%s · %u мин работы	%s · %u min up
+Время работы: %u мин	Uptime %u min
+USB отключён	USB disconnected
+Перезапустить	Restart
+Часы UTC	UTC clock
+Установлена сборка %u	Installed build %u
+Ключ обновлений не задан	No update key
+Инструкция: firmware/README.md	See firmware/README.md
+Проверена сборка %u	Verified build %u
+Пакет с microSD или Bridge	Package from microSD or Bridge
+Проверить microSD	Check microSD
+Проверяем подпись и образ…	Checking signature and image…
+Проверяем подпись…	Checking signature…
+Загружено %u%%	Downloaded %u%%
+Запрашиваем пакет у Bridge…	Requesting Bridge package…
+Отменить загрузку	Cancel download
+Проверяем загруженный образ…	Checking download…
+Установить	Install
+Записать в неактивный слот?	Write to inactive slot?
+Подтвердить установку	Confirm installation
+Подготавливаем неактивный слот…	Preparing inactive slot…
+Новый слот готов	New slot ready
+Перезапуск…	Restarting…
+Скачать с Bridge	Get from Bridge
+Обновление с microSD — в сетевой сборке	SD updates need network build
+Профиль не переключился	Profile switch failed
+Связь прервана при переключении	Disconnected during switch
+Введите код Bridge	Enter Bridge code
+Выбор до перезапуска	Until restart
+Безопасный режим	Safe mode
+Подключено	Connected
+Отключено	Disconnected
+Заряжается	Charging
+От сети	AC power
+От батареи	Battery
+%llu д %02u:%02u	%llu d %02u:%02u
+МГц	MHz
+об/мин	RPM
+МиБ/с	MiB/s
+ГиБ	GiB
+Вт	W
+На связи	Online
+Нет связи	Offline
+Домой	Home
+Адрес	Address
+Код	Code
+Назад	Back
+Далее	Next
+Режим сна	Sleep mode
+Ошибка записи microSD	microSD write error
+Питание и сон	Power and sleep
+Сон через %u мин	Sleep in %u min
+Никогда	Never
+При связи с ПК: не спать	PC online · stay awake
+При связи с ПК: таймер	PC online · timer
+При зарядке: не спать	Charging · stay awake
+При зарядке: таймер	Charging · timer
+Без связи: таймер	Offline · timer
+Без связи: не спать	Offline · stay awake
+Нажмите на время для смены режима	Tap time to change mode
+Автосон отключён. Сон кнопкой Power	Auto sleep off. Press Power to sleep
+Сохранить	Save
+Качество	Quality
+Баланс	Balanced
+Мониторинг ПК	PC monitor
+Пользовательский	Custom
+До очистки (12-300)	Refresh after (12-300)
+%u мс	%u ms
+Интервал данных	Data interval
+Из профиля	From profile
+Очистить экран	Refresh screen
+Быстрые настройки	Quick settings
+Заряд %s%s	Battery %s%s
+ · Заряжается	 · Charging
+Сон	Sleep
+Яркость	Brightness
+Доля тёплого света	Warm light
+Адрес Bridge	Bridge address
+Готово	Done
+Ввод	Enter
+12 знаков из Pocket Bridge	12 characters from Bridge
+Пробел	Space
+РУ	RU
+Удал.	Del
+Нет связи · Mock Mode	Offline · Mock Mode
+Данные устарели · Mock Mode	Stale data · Mock Mode
+Данные устарели	Stale data
+Нет связи · Устарело · Mock Mode	Offline · Stale · Mock Mode
+Нет связи · Данные устарели	Offline · Stale data
+Воскресенье	Sunday
+Понедельник	Monday
+Вторник	Tuesday
+Среда	Wednesday
+Четверг	Thursday
+Пятница	Friday
+Суббота	Saturday
+января	January
+февраля	February
+марта	March
+апреля	April
+мая	May
+июня	June
+июля	July
+августа	August
+сентября	September
+октября	October
+ноября	November
+декабря	December
+Нет воспроизведения	Nothing playing
+ ГиБ	 GiB
+ МиБ/с	 MiB/s
+ МГц	 MHz
+ Вт	 W
+ об/мин	 RPM
+%llu д %02llu:%02llu	%llu d %02llu:%02llu
+ ГБ	 GB
+Устарело	Stale
+Пробная Pocket32 Wi-Fi	Pocket32 Wi-Fi trial
+Установка обновлений отключена	Updates disabled
+Слоты не определены	Slots unknown
+Копирование пропущено	Copy skipped
+История OTA не подтверждена	OTA history unverified
+OTA 0 · предыдущий слот	OTA 0 · previous slot
+OTA 1 · предыдущий слот	OTA 1 · previous slot
+Имя проекта недоступно	Project name unavailable
+Образ прошёл проверку	Image verified
+Образ не подтверждён	Image unverified
+PREV.BAK сверен со слотом	PREV.BAK matches slot
+Нет сверенной копии на SD	No verified copy on SD
+OTA: ожидает подтверждения	OTA pending confirmation
+Откат не подтверждён	Rollback unconfirmed
+Панели	Dashboards
+Приложения	Applications
+Сценарии	Macros
+Медиа	Media
+Профили	Profiles
+Подключения	Connections
+Настройки	Settings
+О системе	About
+Обновления	Updates
+Страницы профиля	Profile pages
+Без доступа к microSD и Wi-Fi	No microSD or Wi-Fi access
+Для выхода отпустите правую кнопку	Release right button to exit
+На связи · Mock Mode	Online · Mock Mode
+Bridge на связи	Bridge online
+Подключение к Bridge	Connecting to Bridge
+Нет связи с Bridge	Bridge offline
+Нет подключения к Wi-Fi	Wi-Fi disconnected
+Рабочий профиль	Work profile
+Обзор	Overview
+Рабочий стол	Desktop
+Процессор	Processor
+Память	Memory
+Загрузка процессора	CPU usage
+Проверить отклик	Check response
+Открыть вторую страницу	Open second page
+Управление	Controls
+Команды	Commands

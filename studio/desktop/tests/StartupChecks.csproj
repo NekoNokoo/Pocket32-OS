@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../StudioEndpoint.cs" Link="StudioEndpoint.cs" />
+    <Compile Include="../SetupPolicy.cs" Link="SetupPolicy.cs" />
+  </ItemGroup>
+</Project>

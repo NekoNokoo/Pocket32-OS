@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket32 power settings v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["minutes", "keepOnline", "keepCharging", "afterDisconnect"],
+  "properties": {
+    "minutes": {"type": "integer", "minimum": 0, "maximum": 1440},
+    "keepOnline": {"type": "boolean"},
+    "keepCharging": {"type": "boolean"},
+    "afterDisconnect": {"type": "boolean"}
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "grouped",
+  "title": "Grouped widgets",
+  "orientation": "portrait",
+  "refreshMs": 1000,
+  "pages": [
+    {
+      "id": "first",
+      "title": "First page",
+      "widgets": [
+        { "id": "a", "kind": "text", "label": "A", "x": 12, "y": 24, "w": 100, "h": 48, "group": "pair" },
+        { "id": "solo", "kind": "text", "label": "Solo", "x": 6, "y": 10, "w": 150, "h": 48 },
+        { "id": "b", "kind": "text", "label": "B", "x": 130, "y": 60, "w": 100, "h": 48, "group": "pair" }
+      ]
+    },
+    {
+      "id": "second",
+      "title": "Second page",
+      "widgets": [
+        { "id": "c", "kind": "text", "label": "C", "x": 12, "y": 24, "w": 100, "h": 48, "group": "pair" },
+        { "id": "d", "kind": "text", "label": "D", "x": 130, "y": 60, "w": 100, "h": 48, "group": "pair" }
+      ]
+    }
+  ]
+}

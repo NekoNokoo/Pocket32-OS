@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket Protocol v1 Studio macro payloads",
+  "$defs": {
+    "list": { "type": "object", "maxProperties": 0 },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" },
+    "macroId": { "type": "string", "pattern": "^macro\\.[a-zA-Z0-9_.-]{1,58}$" },
+    "revision": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": { "$ref": "#/$defs/id" },
+        "delayMs": { "type": "integer", "minimum": 1, "maximum": 5000 }
+      },
+      "oneOf": [{ "required": ["action"] }, { "required": ["delayMs"] }]
+    },
+    "macro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "onError", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/macroId" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "onError": { "enum": ["stop", "continue"] },
+        "steps": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "macros"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/revision" },
+        "macros": { "type": "array", "maxItems": 24, "items": { "$ref": "#/$defs/macro" } }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision"],
+      "properties": {
+        "id": { "$ref": "#/$defs/macroId" },
+        "revision": { "$ref": "#/$defs/revision" }
+      }
+    },
+    "cancel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId"],
+      "properties": { "requestId": { "$ref": "#/$defs/id" } }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["processed", "total", "failed"],
+      "properties": {
+        "processed": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "total": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "failed": { "type": "integer", "minimum": 0, "maximum": 8 }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/list" }, { "$ref": "#/$defs/catalog" }, { "$ref": "#/$defs/run" },
+    { "$ref": "#/$defs/cancel" }, { "$ref": "#/$defs/progress" }
+  ]
+}

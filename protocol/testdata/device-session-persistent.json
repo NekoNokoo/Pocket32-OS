@@ -1,0 +1,5 @@
+{
+  "hello": { "mode": "mock", "actionEpoch": "0123456789abcdef0123456789abcdef" },
+  "pairRequest": { "role": "device", "code": "1234abcdef00", "actionEpoch": "0123456789abcdef0123456789abcdef" },
+  "actionRequest": { "id": "demo.ping", "actionEpoch": "0123456789abcdef0123456789abcdef" }
+}

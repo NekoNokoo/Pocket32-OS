@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "image-demo",
+  "title": "Image demo",
+  "orientation": "portrait",
+  "refreshMs": 1000,
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "widgets": [
+        { "id": "photo", "kind": "image", "label": "Image", "x": 32, "y": 98, "w": 416, "h": 72, "target": "demo.ping" }
+      ]
+    }
+  ],
+  "assets": {
+    "demo.ping": { "name": "Monochrome pattern", "width": 9, "height": 2, "bits": "gID/AA==" }
+  }
+}

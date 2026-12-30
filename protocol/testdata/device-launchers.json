@@ -1,0 +1,7 @@
+{
+  "revision": 1,
+  "items": [
+    { "id": "demo.ping", "label": "Проверка связи", "kind": "diagnostic" },
+    { "id": "player.play", "label": "Воспроизведение", "kind": "media" }
+  ]
+}

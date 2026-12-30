@@ -1,0 +1,82 @@
+name: Pocket32 firmware
+
+on:
+  push:
+    paths:
+      - 'bridge/**'
+      - 'firmware/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'packaging/x4pro/**'
+      - 'protocol/**'
+      - 'design-system/generated/eink.h'
+      - '.github/workflows/firmware.yml'
+  pull_request:
+    paths:
+      - 'bridge/**'
+      - 'firmware/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'packaging/x4pro/**'
+      - 'protocol/**'
+      - 'design-system/generated/eink.h'
+      - '.github/workflows/firmware.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  x4pro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build Mbed TLS for the host update verifier
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output mbedtls-3.6.8.tar.bz2 \
+            https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
+          echo 'bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b  mbedtls-3.6.8.tar.bz2' | shasum -a 256 -c -
+          tar -xjf mbedtls-3.6.8.tar.bz2
+          cmake -S mbedtls-3.6.8 -B mbedtls-build -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_PROGRAMS=OFF -DENABLE_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/pocket32-mbedtls"
+          cmake --build mbedtls-build --parallel 2 --target install
+      - name: Test the portable C++ core
+        run: |
+          sh firmware/fetch-sdk.sh host
+          cmake -S firmware -B firmware/build -DPOCKET32_SANITIZE=ON \
+            -DPOCKET32_VAULT_TESTS=ON -DPOCKET32_UPDATE_CRYPTO_TESTS=ON \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/pocket32-mbedtls"
+          cmake --build firmware/build
+          ctest --test-dir firmware/build --output-on-failure
+      - name: Build the ESP32-S3 applications
+        run: |
+          export PLATFORMIO_CORE_DIR="$RUNNER_TEMP/pocket32-platformio"
+          python3 -m venv "$RUNNER_TEMP/pocket32-pio"
+          "$RUNNER_TEMP/pocket32-pio/bin/pip" install platformio==6.1.19
+          sh firmware/fetch-sdk.sh
+          "$RUNNER_TEMP/pocket32-pio/bin/pio" run -d firmware -e x4pro-diagnostic -e x4pro-profile -e x4pro-wifi
+      - name: Test Wi-Fi storage recovery on FAT32
+        run: |
+          cmake -S firmware -B firmware/build -DPOCKET32_SDFAT_DIR="$PWD/firmware/.pio/libdeps/x4pro-wifi/SdFat"
+          cmake --build firmware/build --target firmware_vault_fat32_tests --parallel 2
+          ctest --test-dir firmware/build -R '^firmware_vault_fat32$' --output-on-failure
+      - name: Test the firmware session and signed update transfer over WSS
+        run: |
+          export POCKET32_SESSION_PROBE="$PWD/firmware/build/firmware_session_tests"
+          export POCKET32_UPDATE_TEST_IMAGE="$PWD/firmware/.pio/build/x4pro-wifi/firmware.bin"
+          export POCKET32_UPDATE_TEST_VERIFIER="$PWD/firmware/build/firmware_update_verify"
+          go test -race ./bridge/internal/bridge -run '^TestFirmwareClientLANWSS$' -count=1 -v
+      - name: Verify and package the X4 Pro kit
+        run: |
+          go test ./packaging/x4pro
+          go run ./packaging/x4pro -out-dir "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          path: ${{ runner.temp }}/Pocket32-X4-Pro.zip
+          archive: false
+          if-no-files-found: error

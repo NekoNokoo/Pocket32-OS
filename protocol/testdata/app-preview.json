@@ -1,0 +1,12 @@
+{
+  "token": "abcdef0123456789abcdef0123456789",
+  "id": "winapp.0123456789abcdef0123456789abcdef",
+  "label": "Игра",
+  "path": "D:\\Мои игры\\Игра.exe",
+  "shortcut": "C:\\Игры\\Игра.lnk",
+  "args": ["--portable"],
+  "workingDir": "D:\\Мои игры",
+  "icon": { "name": "Игра", "width": 1, "height": 1, "bits": "gA==" },
+  "signed": true,
+  "allowed": false
+}

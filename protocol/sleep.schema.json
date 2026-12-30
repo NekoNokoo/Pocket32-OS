@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket32 sleep picture message payloads",
+  "$defs": {
+    "bits": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9+/]{64000})?$",
+      "description": "Empty for reset or 480x800 portrait, one bit per pixel MSB first, black = 1"
+    },
+    "set": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bits"], "properties": {"bits": {"$ref": "#/$defs/bits"}}
+    },
+    "image": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bits", "crc"],
+      "properties": {
+        "bits": {"$ref": "#/$defs/bits"},
+        "crc": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+      }
+    },
+    "ack": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ok"], "properties": {"ok": {"type": "boolean"}}
+    },
+    "saved": {
+      "type": "object", "additionalProperties": false,
+      "required": ["custom"], "properties": {"custom": {"type": "boolean"}}
+    },
+    "empty": {"type": "object", "maxProperties": 0}
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/set"}, {"$ref": "#/$defs/image"}, {"$ref": "#/$defs/ack"},
+    {"$ref": "#/$defs/saved"}, {"$ref": "#/$defs/empty"}
+  ]
+}

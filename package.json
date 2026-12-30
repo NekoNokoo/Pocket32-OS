@@ -1,0 +1,5 @@
+{
+  "name": "pocket32",
+  "private": true,
+  "workspaces": ["studio"]
+}

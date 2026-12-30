@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Windows shortcut action in the local Bridge catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "label", "kind", "path"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "kind": { "const": "link" },
+    "path": {
+      "type": "string",
+      "maxLength": 259,
+      "pattern": "^[a-zA-Z]:\\\\.+\\.[lL][nN][kK]$",
+      "description": "Absolute shortcut path. Bridge checks the drive, resolved file and its contents on Windows."
+    }
+  }
+}

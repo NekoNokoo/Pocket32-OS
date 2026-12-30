@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "id": "frame-check",
+  "title": "Снимок экрана",
+  "orientation": "portrait",
+  "refreshMs": 1000,
+  "pages": [{
+    "id": "frame",
+    "title": "Контрольный кадр",
+    "widgets": [
+      { "id": "caption", "kind": "text", "label": "Тест связи", "x": 32, "y": 98, "w": 96, "h": 120, "fontSize": 28 },
+      { "id": "pattern", "kind": "image", "label": "Растр", "x": 150, "y": 108, "w": 270, "h": 72, "target": "pattern" },
+      { "id": "divider", "kind": "separator", "label": "Разделитель", "x": 32, "y": 220, "w": 400, "h": 40 },
+      { "id": "overlap", "kind": "image", "label": "Верхний слой", "x": 326, "y": 220, "w": 96, "h": 40, "target": "pattern" }
+    ]
+  }],
+  "assets": {
+    "pattern": { "name": "Чёрно-белый растр", "width": 9, "height": 2, "bits": "gID/AA==" }
+  }
+}

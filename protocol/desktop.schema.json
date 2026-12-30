@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pocket Protocol v1 desktop.open payload",
+  "type": "object",
+  "required": ["panel"],
+  "properties": {"panel": {"enum": ["setup", "updates"]}},
+  "additionalProperties": false
+}

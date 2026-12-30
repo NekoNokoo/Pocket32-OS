@@ -1,0 +1,11 @@
+{
+  "revision": 1,
+  "macros": [
+    {
+      "id": "macro.test",
+      "label": "Запуск",
+      "onError": "stop",
+      "steps": [{ "action": "demo.ping" }, { "delayMs": 2000 }]
+    }
+  ]
+}
