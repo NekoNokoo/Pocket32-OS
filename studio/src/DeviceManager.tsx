@@ -1,3 +1,4 @@
+import './reader-settings.css';
 import { DesktopButton } from './DesktopButton';
 import { tr } from './language';
 import { PowerControls } from './PowerControls';
@@ -14,10 +15,14 @@ const deviceLabels: Record<DeviceStatus['state'], string> = {
   online: tr("Устройство на связи"),
 };
 
-const readerLabels = {
-  disabled: tr("X4 Pro · LAN выключен"), unpaired: tr("X4 Pro · подключить"),
-  paired: tr("X4 Pro · нет связи"), online: tr("X4 Pro · на связи"),
+const sections = {
+  general: [tr("Общие"), 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4'],
+  eink: [tr("Экран E-Ink"), 'M2 4h20v13H2zM12 17v4M8 21h8'],
+  power: [tr("Сон и питание"), 'M6 4h12v18H6zM10 2h4M13 8l-3 5h4l-3 5'],
+  picture: [tr("Заставка"), 'M3 3h18v18H3zM3 18l6-6 4 4 3-3 5 5M16 7v1'],
+  media: [tr("Мультимедиа"), 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q6 7 0 14'],
 };
+type Section = keyof typeof sections;
 
 function ClockHelp() {
   const [stamp, setStamp] = useState('');
@@ -42,13 +47,19 @@ function ClockHelp() {
   </details>;
 }
 
-export function DeviceManager({ bridge, trigger }: { bridge: BridgeConnection; trigger: Ref<HTMLButtonElement> }) {
+export function DeviceManager({ bridge, trigger, onStatus }: {
+  bridge: BridgeConnection;
+  trigger: Ref<HTMLButtonElement>;
+  onStatus?: (state?: DeviceStatus['state']) => void;
+}) {
+  const [section, setSection] = useState<Section | 'pair'>('pair');
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
   const online = bridge.status === 'online';
   const request = bridge.request;
   const [status, setStatus] = useState<DeviceStatus>();
+  useEffect(() => onStatus?.(online ? status?.state : undefined), [onStatus, online, status?.state]);
   const [code, setCode] = useState<DevicePairingCode>();
   const [loading, setLoading] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -138,7 +149,7 @@ export function DeviceManager({ bridge, trigger }: { bridge: BridgeConnection; t
     }
   }
 
-  const panel = <div className="device-panel">
+  const pairing = <div className="device-panel reader-card">
     <div className="device-summary">
       <span className="device-name">{tr("LAN-устройство")}</span>
       <span role="status" aria-label={tr("Состояние LAN")}>{!online ? tr("Bridge недоступен") : status ? deviceLabels[status.state] : statusProblem ? tr("Статус недоступен") : tr("Проверяем подключение…")}</span>
@@ -166,7 +177,12 @@ export function DeviceManager({ bridge, trigger }: { bridge: BridgeConnection; t
             disabled={loading || (status.state === 'unpaired' && !status.codeAvailable)}>{tr("Отозвать доступ")}</button>
         </div>}
       </>)}
-    {online && typeof status?.mediaEnabled === 'boolean' &&
+    {bridge.mode === 'windows' && status && status.state !== 'online' &&
+      <DesktopButton bridge={bridge} panel="setup" />}
+    <ClockHelp />
+  </div>;
+
+  const media = online && typeof status?.mediaEnabled === 'boolean' &&
       <div className="startup-group media-access">
         <label>
           <input type="checkbox" checked={mediaPending ?? status.mediaEnabled} disabled={loading}
@@ -176,28 +192,68 @@ export function DeviceManager({ bridge, trigger }: { bridge: BridgeConnection; t
         <p role="status">{mediaPending !== undefined ? tr("Сохраняем…") : status.mediaEnabled
           ? tr("Разрешены медиакнопки опубликованного профиля. Перемотка зависит от плеера.")
           : tr("Включите для паузы, переключения треков, перемотки и громкости. Предпросмотр на ПК работает отдельно.")}</p>
-      </div>}
-    {(problem || (online && statusProblem)) && <p role="alert" className="error">{problem || statusProblem}</p>}
-    {online && status?.state === 'online' && <EinkControls request={request} />}
-    {online && status?.state === 'online' && <PowerControls request={request} />}
-    {bridge.mode === 'windows' && status && status.state !== 'online' &&
-      <DesktopButton bridge={bridge} panel="setup" />}
-    <ClockHelp />
-    <SleepPicture connected={online && status?.state === 'online'} request={request} />
-  </div>;
+      </div>;
+
+  const connected = online && status?.state === 'online';
+  function show(next: Section | 'pair') {
+    setSection(next);
+    setOpen(true);
+    dialog.current?.showModal();
+  }
+  const title = section === 'pair' ? tr("Устройства") : tr("Настройки");
   return <>
-    <button ref={trigger} type="button" className="quiet reader-state" aria-label={tr("Устройства")} aria-describedby="reader-connection" data-state={online ? status?.state : undefined} onClick={() => {
-      dialog.current?.showModal();
-      setOpen(true);
-    }}>{tr("Устройства")}{bridge.mode === 'windows' && <span id="reader-connection">
-        {!online || !status ? 'X4 Pro · —' : readerLabels[status.state]}
-      </span>}</button>
-    <dialog className="panel device-dialog" ref={dialog} aria-labelledby="device-dialog-title" onClose={() => { setOpen(false); setConfirm(false); setCode(undefined); setProblem(''); }}>
-      <div className="panel-heading">
-        <h2 id="device-dialog-title">{tr("Устройства")}</h2>
-        <button type="button" className="icon-button" aria-label={tr("Закрыть")} onClick={() => dialog.current?.close()}>×</button>
-      </div>
-      {open && panel}
+    <button ref={trigger} type="button" className="quiet reader-state" aria-describedby="reader-connection"
+      data-state={online ? status?.state : undefined} onClick={() => show('pair')}>
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d="M4 3h16v13H4zM8 21h8M12 16v5"/></svg>
+      {tr("Устройства")}
+    </button>
+    <button type="button" className="quiet reader-settings" onClick={() => show('eink')}>
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d="M9 3l1-2h4l1 2 3 2 2 0 2 4-2 2v3l2 2-2 4-3-1-2 2-1 2h-4l-1-2-3-2-2 1-2-4 2-2v-3L2 9l2-4h2zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>
+      {tr("Настройки")}
+    </button>
+    <dialog className="reader-dialog" ref={dialog} aria-labelledby="device-dialog-title"
+      onClose={() => { setOpen(false); setConfirm(false); setCode(undefined); setProblem(''); }}>
+      {open && <>
+        <header className="reader-bar">
+          <strong>Pocket32 Studio</strong>
+          <span data-online={connected}>{connected ? tr("X4 Pro подключён") : tr("Ридер не подключён")}</span>
+          <button type="button" onClick={() => dialog.current?.close()}>← {tr("В редактор")}</button>
+        </header>
+        <div className="reader-body">
+          <nav>
+            <h2 id="device-dialog-title">{title}</h2>
+            {section === 'pair' ? <ol>
+              <li aria-current={status?.state === 'disabled' ? 'step' : undefined}>{tr("Сеть и карта")}</li>
+              <li>{tr("Настройка ридера")}</li>
+              <li aria-current={status && status.state !== 'disabled' ? 'step' : undefined}>{tr("Сопряжение")}</li>
+            </ol> : (Object.keys(sections) as Section[]).map(key =>
+              <button type="button" key={key} aria-current={section === key ? 'page' : undefined} onClick={() => setSection(key)}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d={sections[key][1]} /></svg>{sections[key][0]}
+              </button>)}
+          </nav>
+          <div className="reader-content">
+            <h2>{section === 'pair' ? tr("Подключение") : sections[section][0]}</h2>
+            {section === 'pair' ? pairing : <>
+              {section === 'general' && <div className="reader-card"><ClockHelp /></div>}
+              {connected ? <>
+                <div hidden={section !== 'eink'}><EinkControls request={request} profileMs={bridge.record?.profile.refreshMs} /></div>
+                <div hidden={section !== 'power'} className="reader-card"><PowerControls request={request} /></div>
+              </> : (section === 'eink' || section === 'power') &&
+                <div className="reader-card">
+                  <p>{tr("Для изменения настроек подключите ридер.")}</p>
+                  <button type="button" className="primary" onClick={() => setSection('pair')}>{tr("Подключение")}</button>
+                </div>}
+              <div hidden={section !== 'picture'} className="reader-card">
+                <SleepPicture connected={connected} request={request} />
+              </div>
+              {section === 'media' && <div className="reader-card">{media || tr("Управление мультимедиа недоступно")}</div>}
+            </>}
+            {(problem || (online && statusProblem)) && <p role="alert" className="error">{problem || statusProblem}</p>}
+          </div>
+        </div>
+      </>}
     </dialog>
   </>;
 }

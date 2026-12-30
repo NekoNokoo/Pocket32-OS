@@ -1,0 +1,129 @@
+.widget-inspector.panel {
+  --inspect-line: color-mix(in srgb, var(--ds-ink) 40%, var(--ds-surface-raised));
+  --inspect-blue: #0674ff;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.widget-inspector.panel h2 { font-size: clamp(20px, 1.65vw, 28px); letter-spacing: -.035em; line-height: 1.2; }
+.widget-inspector .inspect-fields:not([hidden]) {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.widget-inspector label { color: var(--ds-ink); min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.widget-inspector input:not([type="checkbox"]), .widget-inspector select {
+  min-width: 0;
+  border: 1px solid var(--inspect-line);
+  border-radius: 7px;
+  background: var(--ds-surface-raised);
+  min-height: 38px;
+  font-weight: 500;
+  padding-inline: 12px;
+}
+.widget-inspector .inspect-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--ds-control);
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+.widget-inspector .inspect-tabs button {
+  min-height: 38px;
+  font-weight: 600;
+  border-radius: inherit;
+  background: transparent;
+  border: none;
+}
+.widget-inspector .inspect-tabs [aria-selected="true"] { background: #c4ddff; color: #0a0a0b; font-weight: 800; }
+.widget-inspector .inspect-application { position: relative; }
+.widget-inspector .inspect-application canvas {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  left: 13px;
+  top: calc(50% - 16px);
+  pointer-events: none;
+}
+.widget-inspector .inspect-application select {
+  appearance: none;
+  padding-inline: 58px 35px;
+  min-height: 56px;
+  font-size: 1.12em;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.widget-inspector .inspect-application::after, .widget-inspector .inspect-more summary::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  right: 16px;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.widget-inspector button.assign-application, .widget-inspector .inspect-test {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  background: #161617;
+  color: white;
+  border-radius: 8px;
+  font-size: 1.04em;
+  font-weight: 700;
+  margin: 0;
+}
+.widget-inspector button.assign-application:enabled:hover { background: #343436; }
+.widget-inspector .inspect-test {
+  background: transparent;
+  border: 1.5px solid currentColor;
+  color: var(--ds-ink);
+}
+.widget-inspector .inspect-test:enabled:hover { background: var(--ds-control); }
+.widget-inspector hr, .widget-inspector .inspect-more {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--inspect-line);
+}
+.widget-inspector .inspect-switch { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.widget-inspector .inspect-switch input[type="checkbox"] {
+  appearance: none;
+  flex: 0 0 46px;
+  width: 46px;
+  min-height: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 20px;
+  background: var(--inspect-line);
+  padding: 3px;
+  margin: 0;
+  cursor: pointer;
+}
+.widget-inspector .inspect-switch input[type="checkbox"]:checked { background: var(--inspect-blue); }
+.widget-inspector .inspect-switch input::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+}
+.widget-inspector .inspect-switch input:checked::before { transform: translateX(20px); }
+.widget-inspector .inspect-more summary {
+  position: relative;
+  list-style: none;
+  padding: 20px 34px 20px 0;
+  cursor: pointer;
+  font-weight: 800;
+}
+.widget-inspector .inspect-more[open] summary::after { transform: rotate(225deg); top: calc(50% - 2px); }
+.widget-inspector .inspect-more > div { margin-bottom: 14px; }
+@media (forced-colors: active) {
+  .widget-inspector .inspect-switch input[type="checkbox"] { appearance: auto; }
+  .widget-inspector .inspect-switch input::before { display: none; }
+  .widget-inspector .inspect-tabs [aria-selected="true"] { outline: 2px solid Highlight; }
+}

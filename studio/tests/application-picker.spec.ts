@@ -37,11 +37,15 @@ test('adds a Windows application, publishes only its ID and revokes permission',
     const add = page.getByRole('button', { name: 'Добавить приложение' });
     await add.click();
     await page.getByLabel('Поиск приложения').fill('Steam');
-    await page.getByRole('button', { name: 'Разрешить и добавить' }).click();
-    await page.getByRole('button', { name: 'Опубликовать' }).click();
+    await page.getByRole('radio', { name: 'Steam' }).check();
+    expect(app.allowed).toBeFalsy();
+    await page.getByRole('button', { name: 'Разрешить и добавить Steam' }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер' }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     expect(saved?.pages[0].widgets.at(-1)).toMatchObject({ kind: 'action', target: app.id, label: app.label });
     await add.click();
+    await page.getByRole('radio', { name: 'Steam' }).check();
+    await page.getByRole('button', { name: 'Управление приложением' }).click();
     await page.getByRole('button', { name: 'Отозвать доступ' }).click();
     await expect(page.getByText(/Разрешение отозвано/)).toBeVisible();
     expect(app.allowed).toBeFalsy();
@@ -90,7 +94,7 @@ test('manual selection stays local, requires consent, edits and removes the save
     await add.click();
     const dialog = page.getByRole('dialog');
     const button = (name: string) => dialog.getByRole('button', { name, exact: true });
-    const choose = button('Выбрать .exe вручную');
+    const choose = button('Выбрать EXE или LNK');
     await expect(choose).toBeVisible();
     await choose.click();
     await expect(dialog.getByText('Выбор отменён')).toBeVisible();
@@ -107,7 +111,7 @@ test('manual selection stays local, requires consent, edits and removes the save
     await dialog.getByLabel('Аргументы запуска').fill('--профиль\nдве части');
     expect(requests.some(r => r.type === 'application.save')).toBe(false);
     await button('Разрешить и добавить').click();
-    await page.getByRole('button', { name: 'Опубликовать' }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер' }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     expect(requests.find(r => r.type === 'application.save')?.payload).toEqual({
       token: preview.token, label: 'Моя игра', workingDir: preview.workingDir, args: ['--профиль', 'две части'], icon: preview.icon,
@@ -118,6 +122,8 @@ test('manual selection stays local, requires consent, edits and removes the save
     expect(profile.assets?.[widget.icon!]).toEqual(preview.icon);
     expect(JSON.stringify(profile)).not.toMatch(/\.exe|\.lnk|--профиль|две части|Мои игры|abcdef0123456789abcdef0123456789/);
     await add.click();
+    await dialog.getByRole('radio', { name: 'Моя игра' }).check();
+    await button('Управление приложением').click();
     await button('Изменить').click();
     await expect(dialog.getByText(/изменился/)).toBeVisible();
     const updates = dialog.getByLabel('Принимать обновления с тем же ключом издателя');
@@ -134,6 +140,8 @@ test('manual selection stays local, requires consent, edits and removes the save
     expect(requests.filter(r => r.type === 'application.save').at(-1)?.payload.strict).toBe(true);
     expect(requests.filter(r => r.type === 'application.save').at(-1)?.payload.args).toEqual(['--name', '', '--quiet']);
     await add.click();
+    await dialog.getByRole('radio', { name: 'Моя игра' }).check();
+    await button('Управление приложением').click();
     await button('Удалить из каталога').click();
     expect(requests.some(r => r.type === 'application.remove')).toBe(false);
     await button('Подтвердить удаление').click();
@@ -176,12 +184,20 @@ test('assigns a preset tile from draft preview and replaces it from properties',
     const screen=page.getByRole('region',{name:'Экран X4 Pro'});
     await screen.getByRole('button',{name:'Программа 4',exact:true}).click({timeout:3000});
     const dialog=page.getByRole('dialog',{name:/Программа 4/});
-    await dialog.getByRole('row').filter({hasText:'Steam'}).getByText('Назначить',{exact:true}).click();
+    await expect(dialog.getByRole('searchbox')).toBeFocused({timeout:2000});
+    await dialog.getByRole('radio',{name:'Steam'}).check({timeout:2500});
+    await expect(dialog.getByRole('radio',{name:'Steam'})).toBeChecked();
+    expect(calls).not.toContain('application.allow');
+    await dialog.getByRole('button',{name:'Назначить Steam',exact:true}).click();
     const props=page.getByRole('complementary',{name:'Свойства'});
     await props.getByText('Сменить приложение',{exact:true}).click();
-    await page.getByRole('row').filter({hasText:'After Effects'}).getByText('Разрешить и назначить').click();
+    const picker=page.getByRole('dialog',{name:/Steam/});
+    await expect(picker.getByRole('radio',{name:'Steam'})).toBeChecked();
+    await picker.getByRole('radio',{name:'After Effects'}).check();
+    expect(calls).not.toContain('application.allow');
+    await picker.getByRole('button',{name:'Разрешить и назначить After Effects'}).click();
     await expect(screen.getByRole('button',{name:'After Effects'})).toHaveCount(1);
-    await page.getByRole('button',{name:'Опубликовать',exact:true}).click();
+    await page.getByRole('button',{name:'Отправить на ридер',exact:true}).click();
     await expect.poll(()=>saved?.pages[0].widgets[3]?.target).toBe('winapp.ae');
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     await screen.getByRole('button',{name:'Назначить приложение для «Discord»'}).click();

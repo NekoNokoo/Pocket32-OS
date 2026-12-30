@@ -67,7 +67,7 @@ test('reads Windows telemetry and launches a locally approved application', asyn
     await studio.getByLabel('Подпись виджета').fill('Скопировать файл');
     await studio.getByLabel('Нажатие').selectOption('home.short');
     await studio.getByLabel('Назначение').selectOption({ label: 'Действия Windows' });
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
 
     await expect(simulator.getByText('Windows проверка', { exact: true })).toBeVisible();
@@ -114,7 +114,7 @@ test('runs an approved PowerShell script and a Studio macro from the Windows sim
     await studio.getByRole('button', { name: 'Действие', exact: true }).click();
     await expect(studio.getByRole('combobox', { name: 'Действие', exact: true })).toHaveValue('script.test');
     await studio.getByLabel('Подпись виджета').fill('Запустить сценарий');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
 
     const simulator = await browser.newPage();
@@ -150,7 +150,7 @@ test('runs an approved PowerShell script and a Studio macro from the Windows sim
     await studio.getByRole('region', { name: 'Экран X4 Pro' }).getByRole('button', { name: 'Запустить сценарий' }).click();
     await studio.getByRole('combobox', { name: 'Действие', exact: true }).selectOption({ label: 'Проверочный макрос' });
     await studio.getByLabel('Подпись виджета').fill('Запустить макрос');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 3')).toBeVisible();
     await screen.getByRole('button', { name: 'Запустить макрос' }).click();
     await expect(simulator.getByText('Макрос выполнен', { exact: true })).toBeVisible();

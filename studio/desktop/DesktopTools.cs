@@ -25,8 +25,11 @@ internal sealed class DesktopTools : Form
         MinimumSize = new Size(470, 450);
         MaximizeBox = false;
         Controls.Add(stack);
-        if (panel == "--setup") Setup(); else Updates();
-        stack.Controls.Add(result);
+        if (panel == "--setup") Setup();
+        else {
+            Updates();
+            stack.Controls.Add(result);
+        }
         FormClosing += (_, e) => { if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
     }
 
@@ -64,16 +67,54 @@ internal sealed class DesktopTools : Form
 
     private void Setup()
     {
-        Note(T("Подключить X4 Pro"), true);
+        Text = "Pocket32 Studio  ·  " + T("Подключение");
+        ClientSize = new Size(860, 620);
+        MinimumSize = new Size(780, 485);
+        BackColor = Color.FromArgb(233, 237, 244);
+        Controls.Remove(stack);
+        var body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24) };
+        stack.BackColor = Color.White;
+        body.Controls.Add(stack);
+        Controls.Add(body);
+        var rail = new FlowLayoutPanel {
+            Dock = DockStyle.Left, Width = 208, BackColor = Color.White,
+            FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12, 20, 12, 12)
+        };
+        Controls.Add(rail);
+        var back = new Button {
+            Text = "←  " + T("В редактор"), FlatStyle = FlatStyle.Flat,
+            Width = 176, Height = 38, Margin = new Padding(3, 0, 3, 16)
+        };
+        back.Click += (_, _) => Close();
+        rail.Controls.Add(back);
+        CancelButton = back;
+        rail.Controls.Add(new Label {
+            Text = T("Подключение"), AutoSize = true, Font = new Font(Font.FontFamily, 14, FontStyle.Bold),
+            Margin = new Padding(3, 8, 3, 14)
+        });
+        var steps = new[] { T("Сеть и карта"), T("Настройка ридера"), T("Сопряжение") };
+        for (int i = 0; i < steps.Length; i++)
+            rail.Controls.Add(new Label {
+                Text = $"{i + 1}    {steps[i]}", Width = 176, Height = 42,
+                TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(8, 0, 0, 0),
+                BackColor = i == 0 ? Color.FromArgb(201, 225, 255) : Color.White
+            });
+
+        Note(T("Подготовьте microSD"), true);
         Note(T("Вставьте microSD в компьютер. Выберите адрес домашней сети, к которой подключите ридер."));
         var ips = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 465, AccessibleName = T("Адрес компьютера") };
         var cards = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 465, AccessibleName = "microSD" };
-        Note(T("1. Адрес компьютера"));
+        Note(T("Домашняя сеть"));
         stack.Controls.Add(ips);
-        Note(T("2. Съёмный диск"));
+        Note(T("Карта памяти"));
         stack.Controls.Add(cards);
+        stack.Controls.Add(result);
         var refresh = ActionButton(T("Обновить список"));
-        var apply = ActionButton(T("Подготовить карту и включить LAN"), true);
+        var apply = ActionButton(T("Записать настройки"), true);
+        apply.BackColor = apply.FlatAppearance.BorderColor = Color.FromArgb(0, 108, 255);
+        var actions = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        actions.Controls.AddRange([refresh, apply]);
+        stack.Controls.Add(actions);
         var addresses = new List<string>();
         var drives = new List<string>();
         void Scan()
@@ -123,6 +164,9 @@ internal sealed class DesktopTools : Form
                 await Bridge("device-wizard", ip, root, profile);
                 result.Text = T("Карта готова. Извлеките её безопасно. Завершите Bridge через трей и откройте Pocket32.exe. На ридере выберите «Подключения» → «Настройка с microSD». В Studio откройте «Устройства» → «Новый код».");
                 apply.Enabled = false;
+                refresh.Enabled = false;
+                rail.Controls[2].BackColor = Color.White;
+                rail.Controls[3].BackColor = Color.FromArgb(201, 225, 255);
             }, T("Не удалось завершить настройку. Проверьте доступ к карте и наличие pocket32-setup.json."));
         };
     }

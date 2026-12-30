@@ -37,7 +37,7 @@ test('reader status, navigation and assignment are accessible from the workspace
     await page.getByRole('button',{name:'Настроить плитку «Программа 4»'}).click();
     await expect(page.getByRole('dialog',{name:/Программа 4/})).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button',{name:'Опубликовать',exact:true})).toBeEnabled();
+    await expect(page.getByRole('button',{name:'Отправить на ридер',exact:true})).toBeEnabled();
     expect(await page.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true})))).toBe(false);
   } finally {await stop(host.proc)}
 });

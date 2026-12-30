@@ -47,9 +47,9 @@ Keep the PC and reader on a trusted LAN. Allow the device port only on the priva
 
 ## Build a page
 
-Open **Get started → Choose template** and search for a layout. Create a new profile. Use the selector above the canvas to change pages. Under **Unassigned tiles**, choose a tile such as Steam, and pick a Windows application or a local EXE or LNK. Review its path, arguments and publisher before granting permission. Select **Publish** to send the layout. Preset icons do not grant launch permission.
+Open **Get started → Choose template** and search for a layout. Create a new profile. Use the thumbnails on the left to change pages. Under **Unassigned tiles**, choose a tile such as Steam, and pick a Windows application or a local EXE or LNK. Review its path, arguments and publisher before granting permission. Select **Send to reader** to send the layout. Preset icons do not grant launch permission.
 
-Reader media controls are on by default for saved Windows LAN connections. Turn them off under **Devices → Control media from the reader**. Older versions omitted disabled settings, so check this switch after upgrading if you had turned it off. The permission applies immediately. Publish any new buttons. Desktop preview has separate permissions. As a command-line alternative, quit Bridge, run the following, then start Pocket32.exe. Use media-off to revoke access. Enabling media can share track information and artwork with the paired reader.
+Reader media controls are on by default for saved Windows LAN connections. Turn them off under **Settings → Media → Control media from the reader**. Older versions omitted disabled settings, so check this switch after upgrading if you had turned it off. The permission applies immediately. Publish any new buttons. Desktop preview has separate permissions. As a command-line alternative, quit Bridge, run the following, then start Pocket32.exe. Use media-off to revoke access. Enabling media can share track information and artwork with the paired reader.
 
 ```powershell
 .\Pocket32-Bridge-win64.exe device-lan media-on
@@ -71,3 +71,7 @@ For the portable Windows release, open **Startup and monitoring → Pocket32 upd
 | Missing temperatures | Check sensor availability and LibreHardwareMonitor's Remote Web Server and port. Keep the sensor endpoint private. |
 | Nothing playing | Check LAN media access and whether the player publishes a Windows session. Metadata and seeking depend on the source. |
 | Reader offline | Check the PC address, private firewall rule, Wi-Fi and pairing. A cached page can remain visible offline. |
+
+## Sleep picture
+
+In **Settings → Sleep picture**, choose a JPEG or PNG. Drag the photo to frame it and scroll over the preview to zoom. Rotate and flip under **Crop**. Use **Light & detail** to recover shadows or reduce noise. In **Curve**, lift a point on the left to brighten dark areas, or lower a point on the right to darken highlights. The PC processes the original locally. Only the resulting 480 × 800 monochrome frame is sent when you choose **Send sleep image**.

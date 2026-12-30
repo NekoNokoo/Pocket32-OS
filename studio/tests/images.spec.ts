@@ -37,7 +37,7 @@ test('imports and publishes monochrome pixels and preserves them in exported JSO
     await expect(studio.getByRole('button', { name: 'Удалить ресурс Контраст' })).toBeDisabled();
     await studio.getByLabel('Нажатие').selectOption('home.short');
     await studio.getByLabel('Назначение').selectOption({ label: 'Графика' });
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
 
     const simulator = await browser.newPage();
@@ -67,7 +67,7 @@ test('imports and publishes monochrome pixels and preserves them in exported JSO
     ]);
     await studio.getByLabel('Импорт JSON').setInputFiles(file);
     await expect(studio.getByText('Импортирован черновик')).toBeVisible();
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 3')).toBeVisible();
     await expect.poll(readColors).toEqual([0, 255]);
   } finally {
@@ -86,7 +86,7 @@ test('rejects oversized image declarations and accepts a supported JPEG', async 
       name: 'Большой.png', mimeType: 'image/png', buffer: oversized,
     }, { timeout: 2500 });
     await expect(page.getByRole('alert').filter({ hasText: 'Изображение слишком большое' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Опубликовать', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Отправить на ридер', exact: true })).toBeDisabled();
     const jpeg = await page.evaluate(() => {
       const canvas = document.createElement('canvas');
       canvas.width = 17;
@@ -114,7 +114,7 @@ test('rejects oversized image declarations and accepts a supported JPEG', async 
     await label.fill('Моя подпись');
     await asset.selectOption({ label: 'Нечётная ширина · 17 × 11' });
     await expect(label).toHaveValue('Моя подпись');
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
   } finally {
     await stop(proc);

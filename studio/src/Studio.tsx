@@ -34,6 +34,8 @@ import {
 import { WidgetLibrary, PageStyle } from './DictelloControls';
 import { DictelloGallery } from './DictelloGallery';
 import './editor.css';
+import { PageThumbnail, ToolIcon } from './StudioTools';
+import type { DeviceStatus } from '../../protocol/types';
 
 type Drag = { base: Revision; pageId: string; widgetId: string; delta?: Coordinates; box?: WidgetBox };
 type Editor = { history?: History; drag?: Drag };
@@ -54,6 +56,8 @@ export function Studio() {
   const [widgetId, setWidget] = useState('');
   const [clipboard, setClipboard] = useState<CopiedWidget>();
   const [layerSelection, setLayerSelection] = useState<{ pageId: string; ids: ReadonlySet<string> }>();
+  const [readerState, setReaderState] = useState<DeviceStatus['state']>();
+  const [zoom, setZoom] = useState(100);
   const [snap, setSnap] = useState(false);
   const [gridStep, setGridStep] = useState(defaultGridStep);
   const [saving, setSaving] = useState(false);
@@ -69,6 +73,12 @@ export function Studio() {
     }
   }, [previewMode]);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
+
+  useEffect(() => {
+    if (!notice || notice.error) return;
+    const timer = window.setTimeout(() => setNotice(undefined), 5500);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const editorVisible = !!bridge.record && bridge.status !== 'idle' && bridge.status !== 'connecting';
   useEffect(() => {
@@ -409,41 +419,45 @@ export function Studio() {
   }
   return (
     <Shell role="studio" bridge={bridge} onKeyDown={editorKeys} tools={<>
-      <WorkspaceHelp windows={bridge.mode === 'windows'} openGallery={() => galleryButton.current?.click()}
-        openDevices={() => devicesButton.current?.click()} />
-      <DeviceManager bridge={bridge} trigger={devicesButton} />
-      {bridge.mode === 'windows' && <StartupSettings bridge={bridge} />}
-    </>}>
+      {bridge.mode === 'windows' && <button className="reader-badge" id="reader-connection"
+        data-online={bridge.status === 'online' && readerState === 'online'} onClick={() => devicesButton.current?.click()}>
+        {bridge.status !== 'online' ? tr("Bridge недоступен") : readerState === 'online' ? tr("X4 Pro подключён") :
+          readerState === 'paired' ? tr("X4 Pro · нет связи") : readerState === 'disabled' ? tr("X4 Pro · LAN выключен") : readerState ? tr("Подключить X4 Pro") : tr("Проверяем подключение…")}
+      </button>}
       <div className="publish-bar">
-        <span className="file-label" title={profile.title}>{profile.title || tr("Профиль без названия")}</span>
-        <span className="revision">{outdated ? tr("В Bridge есть новая ревизия") : draft ? tr("Есть изменения") : tr("Ревизия ") + revision}</span>
-        {notice && <span className={notice.error ? 'error' : 'success'} role={notice.error ? 'alert' : 'status'}>{notice.text}</span>}
-        {outdated && <button className="quiet" type="button" onClick={reload} disabled={editingLocked}>{tr("Загрузить ревизию Bridge")}</button>}
-        <div className="editor-actions">
-          <div className="editor-history" role="group" aria-label={tr("История изменений")}>
-            <button className="quiet" type="button" aria-keyshortcuts="Control+Z Meta+Z" onClick={() => moveCursor(-1)}
-              disabled={editingLocked || !history || history.cursor === 0}>{tr("Отменить")}</button>
-            <button className="quiet" type="button" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" onClick={() => moveCursor(1)}
-              disabled={editingLocked || !history || history.cursor >= history.entries.length - 1}>{tr("Повторить")}</button>
-          </div>
-          <button className="quiet editor-snap" type="button" aria-pressed={snap}
-            title={tr("Привязка при перемещении виджета")} onClick={() => setSnap(!snap)} disabled={editingLocked}>{tr("Сетка")} {gridStep} px</button>
-          <select className="editor-grid-step" aria-label={tr("Шаг сетки")} title={tr("Шаг сетки")}
-            value={gridStep} onChange={event => setGridStep(Number(event.target.value))} disabled={editingLocked}>
-            {gridSteps.map(step => <option key={step} value={step}>{step} px</option>)}
-          </select>
-        </div>
         <button ref={previewButton} className="quiet" type="button" disabled={editingLocked}
-          onClick={() => setPreviewMode(true)}>{tr("Предпросмотр")}</button>
+          onClick={() => setPreviewMode(true)}><ToolIcon name="eye" />{tr("Предпросмотр")}</button>
         <button className="primary publish" type="button" onClick={() => void publish()}
           disabled={!draft || editingLocked || outdated || bridge.status !== 'online'}>
-          {saving ? tr("Публикация…") : tr("Опубликовать")}
+          <ToolIcon name="upload" />{saving ? tr("Публикация…") : tr("Отправить на ридер")}
         </button>
       </div>
 
+    </>}>
       <div className="editor-layout">
         <aside className="editor-sidebar">
+          <div className="sidebar-scroll">
+          <a className="profile-link" href="#profiles"><ToolIcon name="user"/><span>{profile.title || tr("Профиль без названия")}</span><b>⌄</b></a>
+          <fieldset disabled={editingLocked} className="panel page-panel" id="pages">
+            <div className="panel-heading">
+              <h2>{tr("Страницы")}</h2>
+              <button type="button" className="icon-button" aria-label={tr("Добавить страницу")} title={tr("Добавить страницу")}
+                onClick={() => appendPage({
+                  id: crypto.randomUUID(), title: tr("Страница ") + (profile.pages.length + 1), widgets: [],
+                })} disabled={profile.pages.length >= 12}>+</button>
+            </div>
+            <div className="list page-strip">
+              {profile.pages.map((item, index) => (
+                <button type="button" key={item.id} aria-pressed={item.id === page.id}
+                  onClick={() => selectPage(item.id)}>
+                  <PageThumbnail profile={profile} page={item} index={index} minute={minute} telemetry={bridge.sample?.data} />
+                  <span>{item.title || tr("Без названия")}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <nav className="section-links" aria-label={tr("Разделы редактора")}>
+            <a href="#pages">{tr("Страницы")}</a>
             <a href="#widgets">{tr("Виджеты")}</a>
             <a href="#pc-tools" title={tr("Инструменты ПК")}>{tr("ПК")}</a>
             <a href="#profiles">{tr("Профили")}</a>
@@ -475,19 +489,6 @@ export function Studio() {
             <WidgetLibrary full={page.widgets.length >= 32} action={defaultAction} image={defaultImage} onAdd={addWidget} />
           </fieldset>
           <fieldset disabled={editingLocked} className="panel">
-            <div className="panel-heading">
-              <h2>{tr("Страницы")}</h2>
-              <button type="button" className="icon-button" aria-label={tr("Добавить страницу")} title={tr("Добавить страницу")}
-                onClick={() => appendPage({
-                  id: crypto.randomUUID(), title: tr("Страница ") + (profile.pages.length + 1), widgets: [],
-                })} disabled={profile.pages.length >= 12}>+</button>
-            </div>
-            <div className="list">
-              {profile.pages.map(item => (
-                <button type="button" key={item.id} aria-pressed={item.id === page.id}
-                  onClick={() => selectPage(item.id)}>{item.title || tr("Без названия")}</button>
-              ))}
-            </div>
             <label>{tr("Пресет страницы")}
               <select value={pagePreset} disabled={profile.pages.length >= 12}
                 onChange={event => setPagePreset(event.target.value as typeof pagePreset)}>
@@ -530,11 +531,34 @@ export function Studio() {
               changePage(page => groupWidgets(page, markedLayers));
               setLayerSelection(undefined);
             }} onUngroup={id => changePage(page => ungroupWidget(page, id))} />
+          </div>
+          <div className="sidebar-footer">
+      <WorkspaceHelp windows={bridge.mode === 'windows'} openGallery={() => galleryButton.current?.click()}
+        openDevices={() => devicesButton.current?.click()} />
+      <DeviceManager bridge={bridge} trigger={devicesButton} onStatus={setReaderState} />
+      {bridge.mode === 'windows' && <StartupSettings bridge={bridge} />}
+          </div>
         </aside>
 
         <div className="stage studio-stage" data-snap={snap} style={{
           '--grid-x': `${100 * gridStep / size.width}%`, '--grid-y': `${100 * gridStep / size.height}%`,
         } as CSSProperties}>
+          <div className="stage-toolbar">
+            <a href="#widgets" className="add-widget"><ToolIcon name="plus"/>{tr("Виджет")}</a>
+        <div className="editor-actions">
+          <div className="editor-history" role="group" aria-label={tr("История изменений")}>
+            <button className="quiet" type="button" aria-keyshortcuts="Control+Z Meta+Z" onClick={() => moveCursor(-1)}
+              disabled={editingLocked || !history || history.cursor === 0} aria-label={tr("Отменить")} title={tr("Отменить")}><ToolIcon name="undo"/></button>
+            <button className="quiet" type="button" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" onClick={() => moveCursor(1)}
+              disabled={editingLocked || !history || history.cursor >= history.entries.length - 1} aria-label={tr("Повторить")} title={tr("Повторить")}><ToolIcon name="redo"/></button>
+          </div>
+        </div>
+            <label className="zoom"><ToolIcon name="zoom"/>
+              <select aria-label={tr("Масштаб холста")} value={zoom} onChange={event => setZoom(Number(event.target.value))}>
+                {[50,75,100,125,150,200].map(level => <option key={level} value={level}>{level} %</option>)}
+              </select>
+            </label>
+          </div>
           <div className="stage-header">
             <div className="canvas-pages">
               <button type="button" aria-label={tr("На страницу назад")} disabled={editingLocked || !position}
@@ -550,6 +574,7 @@ export function Studio() {
             </div>
             <span className="frame-spec">{size.width} × {size.height}</span>
           </div>
+          <div className="canvas-scroll" style={{'--zoom': zoom / 100} as CSSProperties}>
           <div className={'device-frame ' + profile.orientation}>
             <EInkScreen frame={frame} page={preview} editing selected={selected?.id} refreshMs={0} guides={guides}
               onWidget={widget => setWidget(widget.id)}
@@ -557,20 +582,27 @@ export function Studio() {
               onMoveStart={startMove} onMoveEnd={endMove} onMove={saving ? undefined : moveWidget}
               onResize={saving ? undefined : resizeWidget} />
           </div>
+          </div>
+          <div className="stage-footer">
+            <div className="editor-actions">
+          <button className="quiet editor-snap" type="button" aria-pressed={snap}
+            title={tr("Привязка при перемещении виджета")} onClick={() => setSnap(!snap)} disabled={editingLocked}>{tr("Сетка")} {gridStep} px</button>
+          <select className="editor-grid-step" aria-label={tr("Шаг сетки")} title={tr("Шаг сетки")}
+            value={gridStep} onChange={event => setGridStep(Number(event.target.value))} disabled={editingLocked}>
+            {gridSteps.map(step => <option key={step} value={step}>{step} px</option>)}
+          </select>
+        </div>
+        <span className="revision">{outdated ? tr("В Bridge есть новая ревизия") : draft ? tr("Есть изменения") : tr("Ревизия ") + revision}</span>
+        {notice && <span className={notice.error ? 'error' : 'success'} role={notice.error ? 'alert' : 'status'}>{notice.text}</span>}
+        {outdated && <button className="quiet" type="button" onClick={reload} disabled={editingLocked}>{tr("Загрузить ревизию Bridge")}</button>}
+          </div>
         </div>
 
         <aside className="editor-inspector" aria-label={tr("Свойства")} key={selected?.id ?? page.id}>
           <fieldset disabled={editingLocked} className="panel-group">
-            <section className="panel clipboard-tools" aria-label={tr("Буфер виджетов")}>
-              <div className="editor-tool-row">
-                <button className="quiet" type="button" aria-label={tr("Копировать виджет")} aria-keyshortcuts="Control+C Meta+C"
-                  onClick={() => selected && copyWidget(selected)} disabled={!selected}>{tr("Копировать")}</button>
-                <button className="quiet" type="button" aria-label={tr("Вставить виджет")} aria-keyshortcuts="Control+V Meta+V"
-                  onClick={pasteWidget} disabled={!canPaste}>{tr("Вставить")}</button>
-              </div>
-            </section>
             {selected ? (
-              <WidgetInspector key={selected.id} widget={selected} profile={profile} actions={bridge.actions} telemetry={bridge.sample?.data}
+              <WidgetInspector execution={previewExecution} revision={draft || bridge.status !== 'online' ? undefined : live.revision}
+                windows={bridge.mode === 'windows'} key={selected.id} widget={selected} profile={profile} actions={bridge.actions} telemetry={bridge.sample?.data}
                 onAssign={canAssign ? () => assign(page.id, selected.id) : undefined}
                 onChange={patch => changeWidget(selected.id, patch)}
                 onDuplicate={page.widgets.length < 32 ? () => duplicateSelected(selected) : undefined}
@@ -593,6 +625,14 @@ export function Studio() {
                 }}>{tr("Удалить страницу")}</button>}
               </section>
             )}
+            <section className="panel clipboard-tools" aria-label={tr("Буфер виджетов")}>
+              <div className="editor-tool-row">
+                <button className="quiet" type="button" aria-label={tr("Копировать виджет")} aria-keyshortcuts="Control+C Meta+C"
+                  onClick={() => selected && copyWidget(selected)} disabled={!selected}>{tr("Копировать")}</button>
+                <button className="quiet" type="button" aria-label={tr("Вставить виджет")} aria-keyshortcuts="Control+V Meta+V"
+                  onClick={pasteWidget} disabled={!canPaste}>{tr("Вставить")}</button>
+              </div>
+            </section>
             <section className="panel">
               <h2>{tr("Профиль")}</h2>
               <label>{tr("Название профиля")}

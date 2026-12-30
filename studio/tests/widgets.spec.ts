@@ -71,7 +71,7 @@ test('publishes new widgets and updates the clock and bridge status in the simul
 
     await studio.getByLabel('Нажатие').selectOption('home.short');
     await studio.getByLabel('Назначение').selectOption({ label: 'Показатели' });
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
 
     const simulator = await browser.newPage({ timezoneId: 'UTC' });

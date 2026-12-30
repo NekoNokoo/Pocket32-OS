@@ -29,7 +29,7 @@ test('imports an approved application icon as a portable mono asset', async ({ p
     expect(Buffer.from(asset.bits, 'base64')).toHaveLength(128);
     expect(json).not.toContain('explorer.exe');
 
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
   } finally {
     await stop(proc);

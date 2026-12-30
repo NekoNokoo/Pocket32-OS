@@ -37,7 +37,7 @@ test('edits, runs, cancels and assigns a locally saved macro', async ({ page }, 
     await panel.getByRole('button', { name: 'Закрыть' }).click();
     await page.getByRole('region', { name: 'Экран X4 Pro' }).getByRole('button', { name: 'Проверить отклик' }).click();
     await page.getByRole('combobox', { name: 'Действие', exact: true }).selectOption({ label: 'Мой запуск' });
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
     await page.getByRole('region', { name: 'Экран X4 Pro' }).getByRole('button', { name: 'Проверить отклик' }).click();

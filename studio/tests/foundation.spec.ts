@@ -43,7 +43,7 @@ test('publishes a layout and executes its action on an independently paired simu
 
       await studio.getByRole('button', { name: 'Проверить отклик', exact: true }).last().click();
       await studio.getByLabel('Подпись виджета').fill('Проверка связи');
-      await studio.getByRole('button', { name: 'Опубликовать' }).click();
+      await studio.getByRole('button', { name: 'Отправить на ридер' }).click();
       await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
       await screen.getByRole('button', { name: 'Проверка связи' }).click();
       await expect(simulator.getByText('Bridge ответил')).toBeVisible();
@@ -87,7 +87,7 @@ test('publishes a layout and executes its action on an independently paired simu
       await studio.getByLabel('Назначение').selectOption({ label: 'Пульт' });
       await studio.getByLabel('Нажатие').selectOption('right.double');
       await studio.getByLabel('Назначение').selectOption('action:demo.ping');
-      await studio.getByRole('button', { name: 'Опубликовать' }).click();
+      await studio.getByRole('button', { name: 'Отправить на ридер' }).click();
       await expect(studio.getByText('Опубликована ревизия 3')).toBeVisible();
       await expect(screen.locator('canvas')).toHaveAttribute('width', '800');
       await expect(screen.locator('canvas')).toHaveAttribute('height', '480');
@@ -169,7 +169,7 @@ test('restores a saved simulator profile after Bridge restarts without repeating
     await studio.goto(first.origin + '/studio');
     await pair(studio, first.studioCode);
     await studio.getByLabel('Название профиля').fill('Сохранённый профиль');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
     await simulator.goto(first.origin + '/simulator');
     await pair(simulator, first.deviceCode);
@@ -204,13 +204,13 @@ test('a newly paired Bridge can load a lower revision without silently overwriti
     await pair(page, previous.studioCode);
     const title = page.getByLabel('Название профиля');
     await title.fill('Старый профиль');
-    await page.getByRole('button', { name: 'Опубликовать' }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер' }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     await title.fill('Незавершённый черновик');
     await stop(previous.proc);
     replacement = await launch('replacement.json', new URL(previous.origin).port);
     await pair(page, replacement.studioCode);
-    await expect(page.getByRole('button', { name: 'Опубликовать' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Отправить на ридер' })).toBeDisabled();
     await page.getByRole('button', { name: 'Загрузить ревизию Bridge' }).click();
     await expect(title).toHaveValue('Рабочий профиль');
     await expect(page.getByText('Ревизия 1', { exact: true })).toBeVisible();

@@ -34,6 +34,9 @@ test('review desktop flow',async({page})=>{
     await shot('gallery');
     await dialog.locator('article').filter({hasText:'Полный комплект'}).getByText('Создать профиль').click();
     await expect(page.getByLabel('Название профиля')).toHaveValue(/Полный комплект/);
+    await expect.poll(() => page.locator('.page-strip canvas').first().evaluate((c: HTMLCanvasElement) =>
+      c.getContext('2d')!.getImageData(0,0,480,32).data.some(value => value > 0))).toBe(true);
+    await page.getByRole('region',{name:'Экран X4 Pro'}).getByRole('button',{name:'Steam',exact:true}).click();
     await shot('profile');
     await page.getByRole('button',{name:'Устройства',exact:true}).click();
     await page.getByText('LAN-вход выключен').first().waitFor({timeout:1500}).catch(()=>{});

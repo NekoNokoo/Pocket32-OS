@@ -93,7 +93,7 @@ test('copies a widget to another page with its settings and undoes the paste', a
     await page.getByRole('button', { name: 'Вставить виджет' }).click();
     await expect(screen.getByRole('button', { name: 'Копия', exact: true })).toHaveCount(1);
     await expect(y).toHaveValue('368');
-    await page.getByRole('button', { name: 'Опубликовать' }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер' }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
   } finally {
     await stop(proc);
@@ -210,7 +210,7 @@ test('duplicates a widget, aligns it and publishes layer order to an independent
 
       await studio.getByLabel('Нажатие').selectOption('home.short');
       await studio.getByLabel('Назначение').selectOption({ label: 'Слои' });
-      await studio.getByRole('button', { name: 'Опубликовать' }).click();
+      await studio.getByRole('button', { name: 'Отправить на ридер' }).click();
       await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
       await expect(studio.getByRole('button', { name: 'Отменить', exact: true })).toBeDisabled();
       await expect(studio.getByRole('button', { name: 'Повторить', exact: true })).toBeDisabled();
@@ -275,7 +275,7 @@ for (const interruption of ['after saving', 'before saving', 'during a concurren
       const fontSize = page.getByLabel('Размер шрифта, px');
       await fontSize.fill('28');
       await fontSize.press('Enter');
-      const publish = page.getByRole('button', { name: 'Опубликовать', exact: true });
+      const publish = page.getByRole('button', { name: 'Отправить на ридер', exact: true });
       await publish.click();
       if (conflict) {
         await expect.poll(() => !!pendingClose).toBe(true);
@@ -285,7 +285,7 @@ for (const interruption of ['after saving', 'before saving', 'during a concurren
         ]);
         try {
           await other.getByLabel('Название профиля').fill('Изменения из второй Studio');
-          await other.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+          await other.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
           await expect(other.getByText('Опубликована ревизия 2', { exact: true })).toBeVisible();
         } finally {
           await other.close();
@@ -323,7 +323,7 @@ test('discards redo when a different Bridge supplies the same revision number', 
     const title = page.getByLabel('Название профиля');
     const undo = page.getByRole('button', { name: 'Отменить', exact: true });
     const redo = page.getByRole('button', { name: 'Повторить', exact: true });
-    const publish = page.getByRole('button', { name: 'Опубликовать' });
+    const publish = page.getByRole('button', { name: 'Отправить на ридер' });
     await title.fill('Черновик первой сессии');
     await undo.click();
     await expect(title).toHaveValue('Рабочий профиль');

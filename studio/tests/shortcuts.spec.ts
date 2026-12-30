@@ -42,7 +42,7 @@ test('creates a chord without modifiers and assigns it to both kinds of buttons'
     await expect(page.getByRole('button', { name: 'Удалить ресурс Иконка стрелок' })).toBeDisabled();
     await page.getByRole('combobox', { name: 'Действие', exact: true }).selectOption({ label: 'Стрелки' });
     await page.getByRole('combobox', { name: 'Назначение' }).selectOption({ label: 'Стрелки' });
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
     await expect.poll(() => screen.locator('canvas').evaluate(node => {

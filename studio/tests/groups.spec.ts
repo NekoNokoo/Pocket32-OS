@@ -64,7 +64,7 @@ test('moves a group as one gesture without stretching it at the screen boundary'
     expect(saved[0].group).toBeTruthy();
     expect(saved[1].group).toBe(saved[0].group);
 
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     await page.getByLabel('Импорт JSON').setInputFiles(await download.path());
     await expect(page.getByText('Импортирован черновик')).toBeVisible();

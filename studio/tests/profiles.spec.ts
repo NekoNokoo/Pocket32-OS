@@ -18,7 +18,7 @@ test('saves and reactivates multiple profiles and imports a portable copy', asyn
 
     await studio.getByRole('button', { name: 'Копировать профиль' }).click();
     await studio.getByLabel('Название профиля').fill('Рабочий пульт');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(simulator.getByText('Рабочий пульт', { exact: true })).toBeVisible();
 
     const selection = studio.getByLabel('Сохранённый профиль');
@@ -33,7 +33,7 @@ test('saves and reactivates multiple profiles and imports a portable copy', asyn
     await studio.getByLabel('Импорт JSON').setInputFiles(await download.path());
     await expect(studio.getByText('Импортирован черновик')).toBeVisible();
     await studio.getByLabel('Название профиля').fill('Импортированная копия');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(simulator.getByText('Импортированная копия', { exact: true })).toBeVisible();
 
     await selection.selectOption({ label: 'Рабочий пульт' });

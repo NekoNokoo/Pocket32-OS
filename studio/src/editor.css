@@ -167,7 +167,7 @@ select.editor-grid-step { width: auto; }
 .resize-handle[data-resize-handle="nw"], .resize-handle[data-resize-handle="se"] { cursor: nwse-resize; }
 .resize-handle[data-resize-handle="ne"], .resize-handle[data-resize-handle="sw"] { cursor: nesw-resize; }
 
-.sleep-picture, .sleep-edit, .sleep-edit > div {
+.sleep-picture {
   display: grid;
   gap: var(--ds-space-1);
   min-width: 0;
@@ -179,8 +179,6 @@ select.editor-grid-step { width: auto; }
 }
 .sleep-source { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-1); }
 .sleep-picture input { min-width: 0; }
-.sleep-edit { grid-template-columns: 2fr 3fr; align-items: center; }
-.sleep-edit canvas { width: 100%; max-height: 34vh; object-fit: contain; background: var(--ds-frame); }
 .panel.device-dialog { max-height: calc(100dvh - 2rem); overflow: auto; }
 
 .app-editor { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }

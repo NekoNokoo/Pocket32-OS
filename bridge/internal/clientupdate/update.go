@@ -21,7 +21,7 @@ import (
 )
 
 // Increment for each public build, including the signer invocation.
-const Build = 3
+const Build = 6
 const maxZip = 180 << 20
 const manifestName = "Pocket32-Windows.json"
 const archiveName = "Pocket32-Windows-x64.zip"

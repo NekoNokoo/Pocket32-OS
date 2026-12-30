@@ -83,7 +83,7 @@ export function DictelloGallery({ trigger, current, minute, telemetry, mayCreate
           <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
       </div>
-      <p>{tr("«Создать профиль» сохранит старый макет. «В текущий профиль» добавит страницы в конец. Чтобы отправить изменения на ридер, нажмите «Опубликовать».")}</p>
+      <p>{tr("«Создать профиль» сохранит старый макет. «В текущий профиль» добавит страницы в конец. Чтобы отправить изменения на ридер, нажмите «Отправить на ридер».")}</p>
       {current.orientation !== orientation && <p>{tr("Для добавления страниц выберите ориентацию текущего профиля.")}</p>}
       {!mayCreate && <p>{tr("Для нового профиля нужен свободный слот в библиотеке и сохранённый текущий профиль.")}</p>}
       <div className="dictello-gallery">

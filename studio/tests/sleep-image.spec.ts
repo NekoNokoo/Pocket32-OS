@@ -10,7 +10,8 @@ test('crop a sleep picture offline without sending it or modifying the profile',
   try {
     await page.goto(b.origin + '/studio');
     await pair(page, b.studioCode);
-    await page.getByRole('button', {name:'Устройства'}).click();
+    await page.getByRole('button', {name:'Настройки',exact:true}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Заставка'}).click();
     const file = page.getByLabel('Фото для экрана сна');
     await expect(file).toBeAttached({timeout:3000});
     await selectPicture(page);
@@ -23,7 +24,7 @@ test('crop a sleep picture offline without sending it or modifying the profile',
     await expect.poll(sample).toEqual([480,800,0,255]);
     await page.getByLabel('По горизонтали').press('End');
     await expect.poll(sample).toEqual([480,800,255,255]);
-    await expect(page.getByRole('button',{name:'Отправить на ридер'})).toBeDisabled();
+    await expect(page.getByRole('button',{name:'Отправить заставку'})).toBeDisabled();
     await file.setInputFiles({name:'broken.png', mimeType:'image/png', buffer:Buffer.from('bad')});
     await expect(page.getByRole('alert')).toContainText('PNG');
   } finally { await stop(b.proc); }
@@ -68,11 +69,14 @@ test('sends portrait pixels over WSS, receives SD confirmation and resets', asyn
     peer = spawn(exe,['picture',cert,b.deviceUrl],{stdio:['pipe','ignore','inherit']});
     peer.stdin!.end((await page.getByLabel('Код LAN').textContent())+'\n');
     await expect(page.getByText('Устройство на связи')).toBeVisible();
-    await page.getByLabel('Режим E-Ink').selectOption('2', {timeout: 4000});
-    await page.getByRole('button',{name:'Сохранить режим'}).click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'Настройки',exact:true}).click();
+    await page.getByRole('button',{name:/Скорость.*300/}).click({timeout:4000});
+    await page.getByRole('button',{name:'Сохранить на ридере'}).click();
     await expect(page.getByText('Режим сохранён на ридере')).toBeVisible();
-    await page.getByRole('button',{name:'Очистить экран'}).click();
+    await page.getByRole('button',{name:'Очистить сейчас'}).click();
     await expect(page.getByText('Ридер принял запрос очистки')).toBeVisible();
+    await page.getByRole('button',{name:'Сон и питание'}).click();
     await page.getByLabel('Автосон через').selectOption('custom', {timeout: 3000});
     await page.getByLabel('Количество минут').fill('1441');
     await expect(page.getByRole('button', {name:'Сохранить настройки сна'})).toBeDisabled();
@@ -80,7 +84,9 @@ test('sends portrait pixels over WSS, receives SD confirmation and resets', asyn
     await page.getByLabel('Не засыпать при зарядке').uncheck();
     await page.getByRole('button', {name:'Сохранить настройки сна'}).click();
     await expect(page.getByText('Настройки сна сохранены на microSD')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button',{name:'Заставка'}).click();
     await selectPicture(page, true);
+    await page.getByRole('button',{name:'Свет и детали',exact:true}).click();
     const contrast = page.getByRole('slider', {name:/Контраст/});
     await expect(contrast).toHaveValue('100');
     const preview = page.getByLabel('Предпросмотр заставки');
@@ -103,7 +109,7 @@ test('sends portrait pixels over WSS, receives SD confirmation and resets', asyn
       }
       return btoa(String.fromCharCode(...bytes));
     });
-    await page.getByRole('button',{name:'Отправить на ридер'}).click();
+    await page.getByRole('button',{name:'Отправить заставку'}).click();
     await expect(page.getByText('Заставка сохранена на ридере')).toBeVisible();
     expect(sent).toBe(pixels);
     await page.getByRole('button',{name:'Вернуть стандартную заставку'}).click();
@@ -112,4 +118,51 @@ test('sends portrait pixels over WSS, receives SD confirmation and resets', asyn
     if (peer) await stop(peer);
     await stop(b.proc);
   }
+});
+
+test('edits the crop with the pointer and adjusts a tone curve without changing the source', async ({page}) => {
+  const b = await launch('photo-tools.json');
+  try {
+    await page.goto(b.origin + '/studio');
+    await pair(page,b.studioCode);
+    await page.getByRole('button',{name:'Настройки',exact:true}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Заставка'}).click();
+    await selectPicture(page,true);
+    const canvas = page.getByLabel('Предпросмотр заставки');
+    const ink = () => canvas.evaluate((el:HTMLCanvasElement) =>
+      [0,476].map(x => el.getContext('2d')!.getImageData(x,0,4,4).data.filter((v,i)=>i%4===0 && !v).length));
+    await expect.poll(ink).toEqual([12,4]);
+    await canvas.hover();
+    await page.mouse.wheel(0,-120);
+    await expect(page.getByRole('slider',{name:'Масштаб'})).not.toHaveValue('1',{timeout:2000});
+    const box=(await canvas.boundingBox())!;
+    await page.mouse.move(box.x+box.width/2,box.y+40);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width*.8,box.y+40);
+    await page.mouse.up();
+    expect(Number(await page.getByLabel('По горизонтали').inputValue())).toBeLessThan(50);
+    const button = (name:string) => page.getByRole('button',{name,exact:true});
+    await button('По центру').click();
+    await button('Отразить по горизонтали').click();
+    await expect.poll(ink).toEqual([4,12]);
+    await button('Повернуть вправо').click();
+    await expect.poll(ink).toEqual([4,4]);
+    await button('Сбросить всё').click();
+    await expect.poll(ink).toEqual([12,4]);
+    await button('Кривая').click();
+    const plot=page.getByLabel('Кривая яркости',{exact:true});
+    const r=(await plot.boundingBox())!;
+    await plot.click({position:{x:r.width*.25,y:r.height*.35}});
+    await expect.poll(async()=> (await ink())[0]).toBeLessThan(9);
+    if (process.env.UX_SCREEN) await page.screenshot({path:'../out/photo/curve.png'});
+    await button('Сбросить кривую').click();
+    await expect.poll(ink).toEqual([12,4]);
+    await page.setViewportSize({width:1366,height:768});
+    await button('Свет и детали').click();
+    if (process.env.UX_SCREEN) await page.screenshot({path:'../out/photo/light.png'});
+    await page.getByRole('slider',{name:'Тени',exact:true}).press('End');
+    await expect.poll(async()=> (await ink())[0]).toBeLessThan(12);
+    await button('Сбросить всё').click();
+    await expect.poll(ink).toEqual([12,4]);
+  } finally { await stop(b.proc); }
 });

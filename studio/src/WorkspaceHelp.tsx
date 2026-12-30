@@ -27,7 +27,7 @@ export function WorkspaceHelp({ windows, openGallery, openDevices }: {
             tr("В Mock Mode используются тестовые данные. Назначать приложения можно в Windows.")}</p>
         </li>
         <li><strong>{tr("Проверьте и опубликуйте")}</strong>
-          <p>{tr("Откройте «Предпросмотр», затем вернитесь и нажмите «Опубликовать». Bridge сохранит профиль и передаст его подключённому ридеру.")}</p>
+          <p>{tr("Откройте «Предпросмотр», затем вернитесь и нажмите «Отправить на ридер». Bridge сохранит профиль и передаст его подключённому ридеру.")}</p>
           {windows && <button className="quiet" type="button" onClick={() => open(openDevices)}>{tr("Проверить ридер")}</button>}
         </li>
       </ol>

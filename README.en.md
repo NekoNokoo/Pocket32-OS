@@ -25,7 +25,7 @@ cp languages/en/Pocket32.en.json out/demo/
 out/demo/bridge --mock --profile out/demo/profile.json
 ```
 
-Open [Studio](http://127.0.0.1:47322/studio) with the terminal's STUDIO_CODE and [Simulator](http://127.0.0.1:47322/simulator) with DEVICE_CODE. Each code works once for ten minutes. In Studio open **Dictello gallery**, choose **Full set → Create profile**, then **Publish**. Use the simulator's right button to turn pages. Mock Mode uses sample data.
+Open [Studio](http://127.0.0.1:47322/studio) with the terminal's STUDIO_CODE and [Simulator](http://127.0.0.1:47322/simulator) with DEVICE_CODE. Each code works once for ten minutes. In Studio open **Dictello gallery**, choose **Full set → Create profile**, then **Send to reader**. Use the simulator's right button to turn pages. Mock Mode uses sample data.
 
 ## What runs where
 

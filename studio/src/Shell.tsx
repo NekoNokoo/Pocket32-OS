@@ -14,7 +14,7 @@ export function Shell({ role, bridge, children, tools, onKeyDown }: {
   role: Role; bridge: BridgeConnection; children: ReactNode; tools?: ReactNode; onKeyDown?: KeyboardEventHandler<HTMLElement>;
 }) {
   return (
-    <div className="shell">
+    <div className={role === "studio" ? "shell workspace-a" : "shell"}>
       <div className="titlebar"><span className="brand-mark" aria-hidden="true" /> Pocket32</div>
       <nav className="rail" aria-label={tr("Приложения Pocket32")}>
         <a href="/studio" aria-label="Pocket Studio" aria-current={role === 'studio' ? 'page' : undefined} title="Pocket Studio">
@@ -26,7 +26,7 @@ export function Shell({ role, bridge, children, tools, onKeyDown }: {
       </nav>
       <main className="work" onKeyDown={onKeyDown} tabIndex={onKeyDown ? -1 : undefined}>
         <header className="work-header">
-          <h1>{role === 'studio' ? 'Pocket Studio' : 'Pocket Simulator'}</h1>
+          <h1>{role === "studio" ? <><span className="brand-mark" aria-hidden="true" />Pocket32 Studio</> : "Pocket Simulator"}</h1>
           {tools && <div className="studio-tools">{tools}</div>}
           <div className="connection-bar">
             {bridge.mode && <span className="mode">{bridge.mode === 'mock' ? 'Mock Mode' : 'Windows'}</span>}

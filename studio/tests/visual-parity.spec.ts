@@ -37,9 +37,9 @@ for (const orientation of ['portrait', 'landscape'] as const) {
       await expect(monitoringOrientation).toHaveValue(sourceOrientation, { timeout: 5000 });
       await monitoringOrientation.selectOption(orientation);
       await expect(page.getByRole('combobox', { name: 'Ориентация', exact: true })).toHaveValue(sourceOrientation);
-      await expect(page.getByRole('button', { name: 'Опубликовать', exact: true })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Отправить на ридер', exact: true })).toBeDisabled();
       await page.getByRole('button', { name: 'Профиль «Мониторинг ПК»', exact: true }).click();
-      await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+      await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
       await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
       await stop(bridge.proc);
       bridge = await launch(storePath);

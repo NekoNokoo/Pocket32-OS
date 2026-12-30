@@ -48,7 +48,7 @@ test('edits and publishes a fitted font size independently of widget geometry', 
     await expect(font).toHaveValue('');
     await studio.getByRole('button', { name: 'Повторить', exact: true }).click();
     await expect(font).toHaveValue('24');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
 
     await studio.reload();
@@ -79,7 +79,7 @@ test('edits and publishes a fitted font size independently of widget geometry', 
     await font.fill('');
     await font.press('Enter');
     await expect(font).toHaveValue('');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 3')).toBeVisible();
   } finally {
     await stop(proc);
@@ -124,7 +124,7 @@ test('keeps the ink of an accented label inside a compact widget', async ({ brow
     await font.press('Enter');
     await studio.getByLabel('Подпись виджета').fill(label);
     await expectInkInside(studio);
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
     const simulator = await browser.newPage();
     await recordBounds(simulator);
@@ -195,7 +195,7 @@ for (const [kind, widgetName, width, height, requested, rendered] of [
       await studio.getByLabel('Подпись виджета').fill('Тест связи');
       await expect(fontSize).toHaveValue(requested);
       await expect.poll(() => fontSizes(studio), { timeout: 5000 }).toEqual([rendered, rendered]);
-      await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+      await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
       await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
       const simulator = await browser.newPage({ timezoneId: 'UTC' });
       await paint(simulator);
@@ -235,7 +235,7 @@ test('publishes the whole label when a narrow text widget has room for more rows
     await font.fill('28');
     await font.press('Enter');
     await studio.getByLabel('Подпись виджета').fill(label);
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 2')).toBeVisible();
 
     const simulator = await browser.newPage();
@@ -259,7 +259,7 @@ test('publishes the whole label when a narrow text widget has room for more rows
 
     await studio.getByLabel('Высота').fill('40');
     await studio.getByLabel('Высота').press('Enter');
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(studio.getByText('Опубликована ревизия 3')).toBeVisible();
     await simulator.reload();
     await expect.poll(async () => (await getRows()).at(-1)).toMatch(/…$/);
@@ -323,7 +323,7 @@ test('cancels a resize on Escape or when the editor window loses focus', async (
       await page.mouse.move(x + width / 2 + 20, y + height / 2 + 20, { steps: 4 });
     };
     const undo = page.getByRole('button', { name: 'Отменить', exact: true });
-    const publish = page.getByRole('button', { name: 'Опубликовать', exact: true });
+    const publish = page.getByRole('button', { name: 'Отправить на ридер', exact: true });
     for (const cancel of [
       () => page.evaluate(() => window.dispatchEvent(new Event('blur'))),
       () => page.keyboard.press('Escape'),
@@ -378,7 +378,7 @@ test('keeps a resize aligned with the cursor when a scaled landscape canvas scro
     await page.mouse.move(x, y + 6);
     await expect(field).toHaveValue(String(initialHeight + deviceDelta));
     await page.mouse.up();
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     await page.reload();
     await page.getByRole('group', { name: 'Слои страницы' })
@@ -428,7 +428,7 @@ test('resizes a selected widget on the canvas with snapping and one-step undo', 
     await expect(width).toHaveValue('48');
     await expect(height).toHaveValue('40');
     await expect.poll(oldLeftEdge).toBe(255);
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
   } finally {
     await stop(proc);

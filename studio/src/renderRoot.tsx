@@ -5,6 +5,7 @@ import '../../design-system/dictello/tokens.css';
 import '../../design-system/generated/eink.css';
 
 import './style.css';
+import "./workspace.css";
 
 const simulator = location.pathname === '/simulator';
 document.title = simulator ? 'Pocket Simulator' : 'Pocket Studio';

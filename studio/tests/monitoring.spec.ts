@@ -124,7 +124,7 @@ test('publishes the monitoring profile and pages through it on a separate simula
     await simulator.goto(origin + '/simulator');
     await pair(simulator, deviceCode);
     await expect(simulator.getByText('Рабочий профиль', { exact: true })).toBeVisible();
-    await studio.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await studio.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(simulator.getByText('Мониторинг ПК', { exact: true })).toBeVisible();
 
     const display = simulator.getByRole('region', { name: 'Экран X4 Pro' });
@@ -235,7 +235,7 @@ test('adds a single preset to a landscape profile with undo and unique page IDs'
     await expect(radeon).toHaveCount(2);
     await page.getByRole('button', { name: 'Отменить', exact: true }).click();
     await expect(radeon).toHaveCount(1);
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
   } finally {
     await stop(proc);
@@ -266,7 +266,7 @@ test('round dashboards publish in both orientations with local clocks and real t
             .screenshot({ path: '../out/gauges/' + preset + '-' + orientation + '.png' });
         }
       }
-      await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+      await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
       await expect(page.getByText('Опубликована ревизия ' + (orientation === 'portrait' ? 2 : 3))).toBeVisible();
     }
   } finally { await stop(proc); }

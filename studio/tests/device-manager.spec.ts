@@ -87,19 +87,65 @@ test('changes media permission on a paired reader without re-pairing', async ({p
     });
     await page.goto(host.origin+'/studio');
     await pair(page,host.studioCode);
-    const open=page.getByRole('button',{name:'Устройства'});
-    await open.click();
+    const open=async () => {
+      await page.getByRole('button',{name:'Настройки',exact:true}).click();
+      await page.getByRole('dialog').getByRole('button',{name:'Мультимедиа'}).click();
+    };
+    await open();
     const toggle=page.getByRole('checkbox',{name:'Управлять мультимедиа с ридера'});
     await toggle.check({timeout:2000});
     await expect.poll(()=>enabled).toBe(true);
     await expect(toggle).toBeEnabled();
     await expect(toggle).toBeChecked();
     await page.keyboard.press('Escape');
-    await open.click();
+    await open();
     await expect(toggle).toBeChecked();
     await toggle.uncheck();
     await expect.poll(()=>enabled).toBe(false);
     await expect(toggle).toBeEnabled();
     await expect(toggle).not.toBeChecked();
   } finally {await stop(host.proc)}
+});
+
+test('reader settings show full refresh limits and save a custom limit and interval', async ({page}) => {
+  const host = await launch('refresh.json');
+  let saved: unknown;
+  try {
+    await page.routeWebSocket('**/ws', ws => {
+      const server = ws.connectToServer();
+      server.onMessage(data => ws.send(data));
+      ws.onMessage(data => {
+        const msg = JSON.parse(String(data));
+        const reply = (type:string, payload:unknown) => ws.send(JSON.stringify({...msg,type,payload}));
+        if (msg.type === 'device.status') return reply('device.status', {state:'online'});
+        if (msg.type === 'eink.get') return reply('eink.settings', {mode:1,fullAfter:60,intervalMs:0});
+        if (msg.type === 'eink.set') {
+          saved = msg.payload;
+          return reply('eink.saved', {});
+        }
+        server.send(data);
+      });
+    });
+    await page.goto(host.origin+'/studio');
+    await pair(page,host.studioCode);
+    await page.getByRole('button',{name:'Настройки',exact:true}).click({timeout:2000});
+    const panel = page.getByRole('dialog',{name:'Настройки'});
+    const save = panel.getByRole('button',{name:'Сохранить на ридере'});
+    if (process.env.UX_SCREEN) await panel.getByText('60 быстрых обновлений').waitFor();
+    if (process.env.UX_SCREEN) await page.screenshot({path:'../out/ux/'+process.env.UX_SCREEN+'-eink.png'});
+    for (const [mode,limit] of [12,60,300].entries()) {
+      await panel.getByRole('button',{name:new RegExp(limit+' быстрых')}).click();
+      await save.click();
+      await expect.poll(()=>saved).toEqual({mode,fullAfter:limit,intervalMs:0});
+    }
+    await panel.getByRole('button',{name:'Свой лимит'}).click();
+    const input = panel.getByLabel('Быстрых обновлений до очистки');
+    await input.fill('301');
+    await expect(save).toBeDisabled();
+    await input.fill('86');
+    await panel.getByLabel('Интервал обновления данных').selectOption({label:'5 с'});
+    await expect(panel.getByText('25 мин при шаге 5 с')).toBeVisible();
+    await save.click();
+    await expect.poll(()=>saved).toEqual({mode:3,fullAfter:86,intervalMs:5000});
+  } finally { await stop(host.proc); }
 });

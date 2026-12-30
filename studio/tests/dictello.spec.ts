@@ -77,7 +77,7 @@ test.describe('Studio gallery',()=>{
       await expect(gallery.locator('canvas')).toHaveCount(16);
       await gallery.locator('article').filter({hasText:'Полный комплект'}).getByText('Создать профиль').click();
       await expect(studio.getByLabel('Название профиля')).toHaveValue(/Полный комплект/);
-      await studio.getByRole('button',{name:'Опубликовать',exact:true}).click();
+      await studio.getByRole('button',{name:'Отправить на ридер',exact:true}).click();
       const sim=await browser.newPage();
       await sim.goto(origin+'/simulator');
       await pair(sim,deviceCode);

@@ -60,7 +60,7 @@ test('pairs and publishes through native Windows Studio', async ({ playwright })
     if (!page) throw new Error('Studio page did not appear in WebView2');
     await pair(page, studioCode);
     await page.getByLabel('Название профиля').fill('Pocket Studio WebView2');
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
     await expect(page.goto(origin + '/missing')).rejects.toThrow();
     await expect(page).toHaveURL(origin + '/studio');

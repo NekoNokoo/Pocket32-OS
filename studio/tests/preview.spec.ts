@@ -29,7 +29,7 @@ test('previews a draft and explicitly confirms an action on the published revisi
     await page.getByRole('button', { name: 'Вернуться к редактору' }).click();
     await expect(page.getByRole('button', { name: 'Предпросмотр', exact: true })).toBeFocused();
     await expect(page.getByLabel('Подпись виджета')).toHaveValue('Переход из черновика');
-    await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
+    await page.getByRole('button', { name: 'Отправить на ридер', exact: true }).click();
     await expect(page.getByText('Опубликована ревизия 2')).toBeVisible();
 
     await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();

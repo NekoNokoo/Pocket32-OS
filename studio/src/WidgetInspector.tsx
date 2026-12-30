@@ -1,5 +1,9 @@
 import { tr } from './language';
-import { useState } from 'react';
+import './widget-inspector.css';
+import { symbol } from '../../simulator/symbols';
+import { paintBitmap } from '../../simulator/monoBitmap';
+import type { usePreviewAction } from './StudioPreview';
+import { useState, useId } from 'react';
 import { logicalCPU, MAX_WIDGET_FONT_SIZE, MIN_WIDGET_FONT_SIZE, viewport, type ActionSummary, type MetricKey, type Profile, type Telemetry, type Widget, type WidgetStyle } from '../../protocol/types';
 import { alignWidget, clamp, widgetNames } from './profileEdit';
 
@@ -40,11 +44,35 @@ function NumericField({ value, min, max, placeholder, onCommit, onClear }: {
     }} />;
 }
 
-export function WidgetInspector({ widget, profile, actions, telemetry, onAssign, onChange, onDelete, onDuplicate, onLayerBack, onLayerForward }: {
+type Execution = ReturnType<typeof usePreviewAction>;
+
+function TestLaunch({ execution, revision, id }: { execution?: Execution; revision?: number; id?: string }) {
+  const [submitted, setSubmitted] = useState(false);
+  const result = submitted && execution?.result;
+  return <>
+    <button className="inspect-test" type="button" disabled={!execution || execution.running || !id || revision === undefined}
+      onClick={() => {
+        if (!execution || !id || revision === undefined) return;
+        setSubmitted(true);
+        void execution.run(id, revision);
+      }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 3 21 12 5 21Z" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="2"/>
+      </svg>{tr("Проверить запуск")}
+    </button>
+    {id && revision === undefined && <small className="secondary">{tr("Для проверки опубликуйте профиль.")}</small>}
+    {result && <span role={result.failed ? 'alert' : 'status'}>{result.message}</span>}
+  </>;
+}
+
+export function WidgetInspector({ widget, profile, actions, telemetry, windows, execution, revision, onAssign, onChange, onDelete, onDuplicate, onLayerBack, onLayerForward }: {
   widget: Widget;
   profile: Profile;
   actions: readonly ActionSummary[];
   telemetry?: Telemetry;
+  windows?: boolean;
+  execution?: Execution;
+  revision?: number;
   onChange(patch: Partial<Widget>): void;
   onAssign?(): void;
   onDelete(): void;
@@ -59,16 +87,104 @@ export function WidgetInspector({ widget, profile, actions, telemetry, onAssign,
     x: [0, width - widget.w], y: [0, height - widget.h],
     w: [48, width - widget.x], h: [40, height - widget.y],
   };
+  const [appearance, setAppearance] = useState(false);
+  const tabId = useId();
+  const current = actions.find(action => action.id === widget.target);
+  const launch = windows && widget.kind === 'action' && (current?.kind === 'application' ||
+    widget.target?.startsWith('winapp.') || widget.target?.startsWith('unassigned.'));
+  const asset = widget.icon && profile.assets?.[widget.icon];
+  const tools = <>
+      <div className="editor-inspector-tools" role="group" aria-label={tr("Выравнивание на экране")}>
+        <span className="secondary">{tr("Выравнивание")}</span>
+        {alignments.map(({ axis, label, options }) => (
+          <div className="editor-tool-row align" role="group" aria-label={label} key={axis}>
+            {options.map(([value, text, name]) => (
+              <button className="quiet" type="button" aria-label={name} title={name} key={value}
+                onClick={() => onChange(alignWidget(widget, profile, axis, value))}>{text}</button>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="editor-inspector-tools" role="group" aria-label={tr("Порядок слоёв")}>
+        <span className="secondary">{tr("Порядок слоёв")}</span>
+        <div className="editor-tool-row">
+          <button className="quiet" type="button" aria-label={tr("На слой назад")} title={tr("На слой назад")}
+            onClick={onLayerBack} disabled={!onLayerBack}>{tr("Назад")}</button>
+          <button className="quiet" type="button" aria-label={tr("На слой вперёд")} title={tr("На слой вперёд")}
+            onClick={onLayerForward} disabled={!onLayerForward}>{tr("Вперёд")}</button>
+        </div>
+      </div>
+      <div className="editor-tool-row">
+        <button className="quiet" type="button" aria-label={tr("Дублировать виджет")} title={tr("Дублировать виджет")}
+          aria-keyshortcuts="Control+D Meta+D" onClick={onDuplicate} disabled={!onDuplicate}>{tr("Дублировать")}</button>
+        <button className="quiet" type="button" aria-label={tr("Удалить виджет")} aria-keyshortcuts="Delete Backspace"
+          onClick={onDelete}>{tr("Удалить")}</button>
+      </div>
+  </>;
   return (
-    <section className="panel">
-      <h2>{widgetNames[widget.kind]}</h2>
+    <section className="panel widget-inspector">
+      <h2>{launch ? tr("Кнопка запуска") : widgetNames[widget.kind]}</h2>
+      {launch && <div className="inspect-tabs" role="tablist" aria-label={tr("Кнопка запуска")}>
+        {[tr("Действие"), tr("Вид")].map((name, i) =>
+          <button type="button" role="tab" id={tabId+i} aria-selected={appearance === !!i} key={i}
+            tabIndex={appearance === !!i ? 0 : -1} aria-controls={tabId+'panel'+i}
+            onKeyDown={event => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                setAppearance(!appearance);
+                document.getElementById(tabId+(1-i))?.focus();
+              }
+            }}
+            onClick={() => setAppearance(!!i)}>{name}</button>)}
+      </div>}
+      <div className="inspect-fields" hidden={launch && appearance}
+        role={launch ? 'tabpanel' : undefined} aria-labelledby={launch ? tabId+0 : undefined} id={tabId+'panel0'}>
+      {widget.kind === 'action' && (
+        <label>{launch ? tr("Приложение") : tr("Действие")}
+          <span className={launch ? 'inspect-application' : undefined}>
+            {launch && <canvas width={80} height={80} aria-hidden="true" ref={canvas => {
+              const ctx = canvas?.getContext('2d');
+              if (!ctx) return;
+              ctx.clearRect(0, 0, 80, 80);
+              if (asset) paintBitmap(ctx, asset, { x: 0, y: 0, w: 80, h: 80 });
+              else symbol(ctx, widget.style?.symbol ?? 'app', 40, 40, 80, false);
+            }} />}
+          <select aria-label={tr("Действие")} value={widget.target ?? ''} onChange={event => onChange({ target: event.target.value })}>
+            {!actions.some(action => action.id === widget.target) && (
+              <option value={widget.target ?? ''}>{widget.target?.startsWith('unassigned.') ? tr("Приложение не назначено") : widget.target ? `${widget.target}${tr(" (недоступно)")}` : tr("Выберите действие")}</option>
+            )}
+            {actions.map(action => <option key={action.id} value={action.id}>{action.label}</option>)}
+          </select>
+          </span>
+        </label>
+      )}
       {widget.kind === 'action' && onAssign && !widget.target?.startsWith('media.') &&
         <button type="button" className="primary assign-application" onClick={onAssign}>
           {widget.target?.startsWith('unassigned.') ? tr("Назначить приложение") : tr("Сменить приложение")}
         </button>}
-      <label>{tr("Подпись виджета")}
-        <input value={widget.label} maxLength={80} placeholder={widget.icon ? tr("Без подписи") : undefined} onChange={event => onChange({ label: event.target.value })} />
+      {launch && <TestLaunch key={widget.target + '-' + revision} execution={execution} revision={revision}
+        id={current?.kind === 'application' ? current.id : undefined} />}
+      {launch && <hr />}
+      <label>{launch ? tr("Подпись") : tr("Подпись виджета")}
+        <input aria-label={tr("Подпись виджета")} value={widget.label} maxLength={80} placeholder={widget.icon ? tr("Без подписи") : undefined} onChange={event => onChange({ label: event.target.value })} />
       </label>
+      {launch && <>
+        <label className="inspect-switch">{tr("Показывать подпись")}
+          <input type="checkbox" role="switch" checked={widget.style?.title !== false && widget.style?.layout !== 'icon' && !!widget.label}
+            onChange={event => {
+              const show = event.target.checked;
+              const layout = widget.style?.layout;
+              onChange({
+                label: widget.label || current?.label || tr("Приложение"),
+                style: { ...widget.style, title: show, layout: (show && layout === 'icon') || (!show && layout === 'text') ? 'tile' : layout },
+              });
+            }}/>
+        </label>
+        <details className="inspect-more"><summary>{tr("Дополнительно")}</summary>{tools}</details>
+      </>}
+      </div>
+      <div className="inspect-fields" hidden={launch && !appearance}
+        role={launch ? 'tabpanel' : undefined} aria-labelledby={launch ? tabId+1 : undefined} id={tabId+'panel1'}>
       {widget.kind !== 'image' && widget.kind !== 'separator' && (
         <label>{tr("Размер шрифта, px")}
           <NumericField min={MIN_WIDGET_FONT_SIZE} max={MAX_WIDGET_FONT_SIZE} value={widget.fontSize} placeholder={tr("Авто")}
@@ -130,16 +246,6 @@ export function WidgetInspector({ widget, profile, actions, telemetry, onAssign,
           </select>
         </label>
       )}
-      {widget.kind === 'action' && (
-        <label>{tr("Действие")}
-          <select value={widget.target ?? ''} onChange={event => onChange({ target: event.target.value })}>
-            {!actions.some(action => action.id === widget.target) && (
-              <option value={widget.target ?? ''}>{widget.target?.startsWith('unassigned.') ? tr("Приложение не назначено") : widget.target ? `${widget.target}${tr(" (недоступно)")}` : tr("Выберите действие")}</option>
-            )}
-            {actions.map(action => <option key={action.id} value={action.id}>{action.label}</option>)}
-          </select>
-        </label>
-      )}
       {widget.kind === 'action' && Object.keys(profile.assets ?? {}).length > 0 && (
         <label>{tr("Иконка действия")}
           <select value={widget.icon ?? ''} onChange={event => {
@@ -171,34 +277,10 @@ export function WidgetInspector({ widget, profile, actions, telemetry, onAssign,
           <NumericField min={0} max={100} value={Number(widget.target.split('.').at(-1))}
             onCommit={value => onChange({ target: 'media.volume.' + value, label: tr("Громкость ") + value + '%' })} />
         </label>}
-      {widget.kind === 'action' && widget.target?.startsWith('unassigned.') &&
+      {!launch && widget.kind === 'action' && widget.target?.startsWith('unassigned.') &&
         <p>{tr("Выберите приложение Windows или другое действие из списка.")}</p>}
       {widget.kind !== 'image' && widget.kind !== 'separator' && <StyleInspector widget={widget} onChange={onChange} />}
-      <div className="editor-inspector-tools" role="group" aria-label={tr("Выравнивание на экране")}>
-        <span className="secondary">{tr("Выравнивание")}</span>
-        {alignments.map(({ axis, label, options }) => (
-          <div className="editor-tool-row align" role="group" aria-label={label} key={axis}>
-            {options.map(([value, text, name]) => (
-              <button className="quiet" type="button" aria-label={name} title={name} key={value}
-                onClick={() => onChange(alignWidget(widget, profile, axis, value))}>{text}</button>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="editor-inspector-tools" role="group" aria-label={tr("Порядок слоёв")}>
-        <span className="secondary">{tr("Порядок слоёв")}</span>
-        <div className="editor-tool-row">
-          <button className="quiet" type="button" aria-label={tr("На слой назад")} title={tr("На слой назад")}
-            onClick={onLayerBack} disabled={!onLayerBack}>{tr("Назад")}</button>
-          <button className="quiet" type="button" aria-label={tr("На слой вперёд")} title={tr("На слой вперёд")}
-            onClick={onLayerForward} disabled={!onLayerForward}>{tr("Вперёд")}</button>
-        </div>
-      </div>
-      <div className="editor-tool-row">
-        <button className="quiet" type="button" aria-label={tr("Дублировать виджет")} title={tr("Дублировать виджет")}
-          aria-keyshortcuts="Control+D Meta+D" onClick={onDuplicate} disabled={!onDuplicate}>{tr("Дублировать")}</button>
-        <button className="quiet" type="button" aria-label={tr("Удалить виджет")} aria-keyshortcuts="Delete Backspace"
-          onClick={onDelete}>{tr("Удалить")}</button>
+      {!launch && tools}
       </div>
     </section>
   );
@@ -241,7 +323,10 @@ function StyleInspector({ widget, onChange }: { widget: Widget; onChange(patch: 
         </select>
       </label>}
       {variants && <label>{tr("Компоновка")}
-        <select value={style.layout ?? 'auto'} onChange={event => update({ layout: event.target.value as WidgetStyle['layout'] })}>
+        <select value={style.layout ?? 'auto'} onChange={event => update({
+          layout: event.target.value as WidgetStyle['layout'],
+          ...(widget.kind === 'action' ? { title: undefined } : {}),
+        })}>
           <option value="auto">{tr("Авто")}</option>
           {Object.entries(variants).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
