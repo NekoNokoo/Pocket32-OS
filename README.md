@@ -2,9 +2,11 @@
 
 # Pocket32 OS
 
+**English** · [Русский](README.ru.md)
+
 Turn an XTEINK X4 Pro into a wireless E-Ink dashboard for your Windows PC. Put CPU and GPU readings next to a clock, assign an app to a tile, or use the reader as a music remote. Build the layout in your browser and publish it over your local network.
 
-[Windows and English packs](https://github.com/NekoNokoo/Pocket32-OS/releases) · [Русский](README.ru.md) · [Getting started](docs/en/START.md) · [Gallery](docs/en/GALLERY.md) · [Build and test](docs/en/DEVELOPMENT.md)
+[Getting started](docs/en/START.md) · [Gallery](docs/en/GALLERY.md) · [Build and test](docs/en/DEVELOPMENT.md)
 
 <img src="docs/en/images/portrait-1.png" width="240" alt="Home with CPU and GPU gauges, memory and app tiles"> <img src="docs/en/images/portrait-3.png" width="240" alt="Gaming dashboard"> <img src="docs/en/images/portrait-7.png" width="240" alt="Temperature dashboard">
 
